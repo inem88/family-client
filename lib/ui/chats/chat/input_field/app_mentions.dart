@@ -400,6 +400,7 @@ class AppMentionsState extends State<AppMentions> {
 
   LengthMap? _selectedMention;
   String _pattern = '';
+  late List<String> _mentionTriggers;
 
   late final ValueNotifier<InputType> _fieldType;
 
@@ -472,38 +473,75 @@ class AppMentionsState extends State<AppMentions> {
   }
 
   void suggestionListerner() {
+    if (!widget.enableMention) {
+      return;
+    }
+
     final cursorPos = controller!.selection.baseOffset;
 
-    if (cursorPos >= 0) {
-      var _pos = 0;
+    if (cursorPos < 0) return;
 
-      final lengthMap = <LengthMap>[];
+    final text = controller!.value.text;
+    if (text.isEmpty || cursorPos > text.length) {
+      _updateSuggestionState(null);
+      return;
+    }
 
-      // split on each word and generate a list with start & end position of each word.
-      controller!.value.text.split(RegExp(r'(\s)')).forEach((element) {
-        lengthMap.add(
-            LengthMap(str: element, start: _pos, end: _pos + element.length));
+    int start = cursorPos - 1;
+    while (start >= 0 && !_isWhitespace(text.codeUnitAt(start))) {
+      start--;
+    }
+    start++;
 
-        _pos = _pos + element.length + 1;
-      });
+    int end = cursorPos;
+    while (end < text.length && !_isWhitespace(text.codeUnitAt(end))) {
+      end++;
+    }
 
-      final val = lengthMap.indexWhere((element) {
-        _pattern = widget.mentions.map((e) => e.trigger).join('|');
+    // Keep previous behavior: mention suggestions are shown when cursor is
+    // at the end of the current token.
+    if (end != cursorPos || start >= end) {
+      _updateSuggestionState(null);
+      return;
+    }
 
-        return element.end == cursorPos &&
-            element.str.toLowerCase().contains(RegExp(_pattern));
-      });
+    final token = text.substring(start, end);
+    final hasMentionTrigger =
+        _mentionTriggers.any((trigger) => token.startsWith(trigger));
+    if (!hasMentionTrigger) {
+      _updateSuggestionState(null);
+      return;
+    }
 
-      showSuggestions.value = val != -1;
+    _updateSuggestionState(LengthMap(str: token, start: start, end: end));
+  }
 
-      if (widget.onSuggestionVisibleChanged != null) {
-        widget.onSuggestionVisibleChanged!(val != -1);
-      }
+  void _updateSuggestionState(LengthMap? nextMention) {
+    final isVisible = nextMention != null;
+    if (showSuggestions.value != isVisible) {
+      showSuggestions.value = isVisible;
+    }
 
+    if (widget.onSuggestionVisibleChanged != null) {
+      widget.onSuggestionVisibleChanged!(isVisible);
+    }
+
+    final currentMention = _selectedMention;
+    final hasChanged = currentMention?.start != nextMention?.start ||
+        currentMention?.end != nextMention?.end ||
+        currentMention?.str != nextMention?.str;
+    if (hasChanged) {
       setState(() {
-        _selectedMention = val == -1 ? null : lengthMap[val];
+        _selectedMention = nextMention;
       });
     }
+  }
+
+  bool _isWhitespace(int charCode) {
+    return charCode == 0x20 ||
+        charCode == 0x09 ||
+        charCode == 0x0A ||
+        charCode == 0x0D;
   }
 
   void inputListeners() {
@@ -533,6 +571,8 @@ class AppMentionsState extends State<AppMentions> {
     controller = AnnotationEditingController(data, widget.enableMention);
 
     _voiceButtonState = widget.voiceButtonState;
+    _mentionTriggers = widget.mentions.map((e) => e.trigger).toList();
+    _pattern = _mentionTriggers.join('|');
 
     if (widget.defaultText != null) {
       controller!.text = widget.defaultText!;
@@ -540,7 +580,9 @@ class AppMentionsState extends State<AppMentions> {
 
     // setup a listener to figure out which suggestions to show based on the trigger
 
-    controller!.addListener(suggestionListerner);
+    if (widget.enableMention) {
+      controller!.addListener(suggestionListerner);
+    }
     controller!.addListener(inputListeners);
 
     _fieldType = widget.inputFieldType ?? ValueNotifier(InputType.text);
@@ -550,7 +592,9 @@ class AppMentionsState extends State<AppMentions> {
 
   @override
   void dispose() {
-    controller!.removeListener(suggestionListerner);
+    if (widget.enableMention) {
+      controller!.removeListener(suggestionListerner);
+    }
     controller!.removeListener(inputListeners);
 
     super.dispose();
@@ -561,6 +605,8 @@ class AppMentionsState extends State<AppMentions> {
     super.didUpdateWidget(widget);
 
     controller!.mapping = mapToAnotation();
+    _mentionTriggers = this.widget.mentions.map((e) => e.trigger).toList();
+    _pattern = _mentionTriggers.join('|');
   }
 
   @override

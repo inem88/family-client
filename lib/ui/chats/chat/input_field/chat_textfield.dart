@@ -85,6 +85,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
     widget.groupInfoMNotifier?.addListener(onGroupInfoMChange);
     widget.userInfoMNotifier?.addListener(onUserInfoMChange);
     widget.reactionDataNotifier.addListener(onReactionDataChange);
+    _refreshMemberListIfNeeded();
   }
 
   @override
@@ -129,13 +130,10 @@ class _ChatTextFieldState extends State<ChatTextField> {
   }
 
   Widget _buildInputBar() {
-    return FutureBuilder(
-      future: memberListProcess(),
-      builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
-        return ValueListenableBuilder<InputBarInfo>(
-            valueListenable: inputBarInfoNotifier,
-            builder: (context, info, _) {
-              return AppMentions(
+    return ValueListenableBuilder<InputBarInfo>(
+        valueListenable: inputBarInfoNotifier,
+        builder: (context, info, _) {
+          return AppMentions(
                 defaultText: info.draft,
                 key: widget.mentionsKey,
                 enableMention: widget.groupInfoMNotifier != null,
@@ -348,9 +346,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
                       })
                 ],
               );
-            });
-      },
-    );
+        });
   }
 
   /// Build the send button
@@ -635,8 +631,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
       userInfoMapList.add(userInfoMap);
     }
 
-    memberList = userInfoMapList;
-    return memberList;
+    return userInfoMapList;
   }
 
   Future<List<UserInfoM>> getMemberList() async {
@@ -648,6 +643,31 @@ class _ChatTextFieldState extends State<ChatTextField> {
         [];
     memberSetNotifier.value = Set.from(members);
     return members;
+  }
+
+  Future<void> _refreshMemberListIfNeeded() async {
+    if (!isChannel) return;
+
+    final previousMembers = memberList;
+    final latestMembers = await memberListProcess();
+    if (!mounted) return;
+
+    if (latestMembers.length != previousMembers.length) {
+      memberList = latestMembers;
+      setState(() {});
+      return;
+    }
+
+    for (var i = 0; i < latestMembers.length; i++) {
+      if (latestMembers[i]['uid'] != previousMembers[i]['uid'] ||
+          latestMembers[i]['display'] != previousMembers[i]['display'] ||
+          latestMembers[i]['is_admin'] != previousMembers[i]['is_admin'] ||
+          latestMembers[i]['is_owner'] != previousMembers[i]['is_owner']) {
+        memberList = latestMembers;
+        setState(() {});
+        return;
+      }
+    }
   }
 
   final taskQueue = TaskQueue(enableStatusDisplay: false);
@@ -932,6 +952,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
       draft: prepareDraft(true),
       hintText: prepareHintText(true),
     );
+    _refreshMemberListIfNeeded();
   }
 
   void onUserInfoMChange() {
