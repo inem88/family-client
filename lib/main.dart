@@ -273,10 +273,7 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
           GlobalCupertinoLocalizations.delegate,
         ],
         locale: _locale,
-        supportedLocales: const [
-          Locale('en', ''), // English, no country code
-          Locale('zh', ''),
-        ],
+        supportedLocales: AppLocalizations.supportedLocales,
         home: _defaultHome,
       ),
     );

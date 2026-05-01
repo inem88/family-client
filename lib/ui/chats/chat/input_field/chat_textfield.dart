@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:vocechat_client/app.dart';
 import 'package:vocechat_client/models/ui_models/msg_tile_data.dart';
@@ -26,12 +27,11 @@ import 'package:vocechat_client/ui/chats/chat/message_tile/image_bubble/image_bu
 import 'package:vocechat_client/ui/chats/chat/message_tile/image_bubble/tile_image_bubble.dart';
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar.dart';
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar_size.dart';
-import 'package:wechat_assets_picker/wechat_assets_picker.dart';
-import 'package:wechat_camera_picker/wechat_camera_picker.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 
 enum InputType { text, voice }
 enum CameraCaptureMode { photo, video }
+enum MediaSourceMode { gallery, cameraPhoto, cameraVideo }
 
 class ChatTextField extends StatefulWidget {
   final ValueNotifier<GroupInfoM>? groupInfoMNotifier;
@@ -254,7 +254,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
                 maxLines: 5,
                 minLines: 1,
                 maxLength: 2048,
-                inputFormatters: [VoceTextInputFormatter(2048)],
+                inputFormatters: [LengthLimitingTextInputFormatter(2048)],
                 maxLengthEnforcement:
                     MaxLengthEnforcement.truncateAfterCompositionEnds,
                 decoration: InputDecoration(
@@ -659,11 +659,15 @@ class _ChatTextFieldState extends State<ChatTextField> {
       return;
     }
 
-    for (var i = 0; i < latestMembers.length; i++) {
-      if (latestMembers[i]['uid'] != previousMembers[i]['uid'] ||
-          latestMembers[i]['display'] != previousMembers[i]['display'] ||
-          latestMembers[i]['is_admin'] != previousMembers[i]['is_admin'] ||
-          latestMembers[i]['is_owner'] != previousMembers[i]['is_owner']) {
+    final previousByUid = {
+      for (final member in previousMembers) member['uid']: member,
+    };
+    for (final member in latestMembers) {
+      final previous = previousByUid[member['uid']];
+      if (previous == null ||
+          member['display'] != previous['display'] ||
+          member['is_admin'] != previous['is_admin'] ||
+          member['is_owner'] != previous['is_owner']) {
         memberList = latestMembers;
         setState(() {});
         return;
@@ -702,101 +706,48 @@ class _ChatTextFieldState extends State<ChatTextField> {
   void _sendImage() async {
     FocusScope.of(context).unfocus();
 
-    // assets list
-    List<AssetEntity> assets = <AssetEntity>[];
+    final mode = await _showMediaSourceSelector(context);
+    if (mode == null) return;
 
-    // config picker assets max count
-    const int maxAssetsCount = 9;
-    final List<AssetEntity>? assetsResult = await AssetPicker.pickAssets(
-      context,
-      pickerConfig: AssetPickerConfig(
-        requestType: RequestType.common,
-        limitedPermissionOverlayPredicate: (s) =>
-            s == PermissionState.authorized,
-        maxAssets: maxAssetsCount,
-        specialItemPosition: SpecialItemPosition.prepend,
-        specialItemBuilder: (
-          BuildContext context,
-          AssetPathEntity? path,
-          int length,
-        ) {
-          if (path?.isAll != true) {
-            return null;
-          }
-          return Semantics(
-            button: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                final mode = await _showCameraCaptureModeSelector(context);
-                if (mode == null) return;
-
-                final hasPermission = await _requestCameraPermission(mode);
-                if (!hasPermission) return;
-
-                Feedback.forTap(context);
-                final AssetEntity? result =
-                    await pickFromCamera(context, mode: mode);
-                if (result != null) {
-                  Navigator.of(context).pop(<AssetEntity>[...assets, result]);
-                }
-              },
-              child: const Center(
-                child: Icon(Icons.camera_enhance, size: 42.0),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-
-    if (assetsResult == null) return;
-
-    Future.forEach(assetsResult, (AssetEntity element) async {
-      final File? file = await element.originFile;
-      final String? path = file?.path;
-
-      if (widget.userInfoMNotifier != null && path != null && path.isNotEmpty) {
-        VoceSendService()
-            .sendUserFile(widget.userInfoMNotifier!.value.uid, path);
-      } else if (widget.groupInfoMNotifier != null &&
-          path != null &&
-          path.isNotEmpty) {
-        VoceSendService()
-            .sendChannelFile(widget.groupInfoMNotifier!.value.gid, path);
-      }
-    });
+    final paths = await _pickMediaPaths(mode);
+    for (final path in paths) {
+      _sendPath(path);
+    }
   }
 
-  Future<AssetEntity?> pickFromCamera(BuildContext c,
-      {required CameraCaptureMode mode}) {
-    return CameraPicker.pickFromCamera(
-      c,
-      pickerConfig: CameraPickerConfig(
-        enableRecording: mode == CameraCaptureMode.video,
-        onlyEnableRecording: mode == CameraCaptureMode.video,
-        enableTapRecording: mode == CameraCaptureMode.video,
-      ),
-    );
+  void _sendPath(String path) {
+    if (widget.userInfoMNotifier != null) {
+      VoceSendService().sendUserFile(widget.userInfoMNotifier!.value.uid, path);
+    } else if (widget.groupInfoMNotifier != null) {
+      VoceSendService()
+          .sendChannelFile(widget.groupInfoMNotifier!.value.gid, path);
+    }
   }
 
-  Future<CameraCaptureMode?> _showCameraCaptureModeSelector(
+  Future<MediaSourceMode?> _showMediaSourceSelector(
       BuildContext context) {
-    return showModalBottomSheet<CameraCaptureMode>(
+    return showModalBottomSheet<MediaSourceMode>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: Text(AppLocalizations.of(context)!.image),
+              onTap: () => Navigator.of(context).pop(MediaSourceMode.gallery),
+            ),
+            ListTile(
               leading: const Icon(Icons.photo_camera),
               title: Text(AppLocalizations.of(context)!.image),
-              onTap: () => Navigator.of(context).pop(CameraCaptureMode.photo),
+              onTap: () =>
+                  Navigator.of(context).pop(MediaSourceMode.cameraPhoto),
             ),
             ListTile(
               leading: const Icon(Icons.videocam),
               title: Text(AppLocalizations.of(context)!.video),
-              onTap: () => Navigator.of(context).pop(CameraCaptureMode.video),
+              onTap: () =>
+                  Navigator.of(context).pop(MediaSourceMode.cameraVideo),
             ),
             ListTile(
               title: Text(AppLocalizations.of(context)!.cancel),
@@ -806,6 +757,31 @@ class _ChatTextFieldState extends State<ChatTextField> {
         ),
       ),
     );
+  }
+
+  Future<List<String>> _pickMediaPaths(MediaSourceMode mode) async {
+    final picker = ImagePicker();
+    switch (mode) {
+      case MediaSourceMode.gallery:
+        final picked = await picker.pickMultipleMedia();
+        return picked.map((e) => e.path).where((e) => e.isNotEmpty).toList();
+      case MediaSourceMode.cameraPhoto:
+        final hasPermission = await _requestCameraPermission(
+          CameraCaptureMode.photo,
+        );
+        if (!hasPermission) return [];
+        final photo = await picker.pickImage(source: ImageSource.camera);
+        if (photo == null || photo.path.isEmpty) return [];
+        return [photo.path];
+      case MediaSourceMode.cameraVideo:
+        final hasPermission = await _requestCameraPermission(
+          CameraCaptureMode.video,
+        );
+        if (!hasPermission) return [];
+        final video = await picker.pickVideo(source: ImageSource.camera);
+        if (video == null || video.path.isEmpty) return [];
+        return [video.path];
+    }
   }
 
   Future<bool> _requestCameraPermission(CameraCaptureMode mode) async {
@@ -994,18 +970,24 @@ class _ChatTextFieldState extends State<ChatTextField> {
   }
 
   void onGroupInfoMChange() {
-    inputBarInfoNotifier.value = InputBarInfo(
+    final nextInfo = InputBarInfo(
       draft: prepareDraft(true),
       hintText: prepareHintText(true),
     );
+    if (inputBarInfoNotifier.value != nextInfo) {
+      inputBarInfoNotifier.value = nextInfo;
+    }
     _refreshMemberListIfNeeded();
   }
 
   void onUserInfoMChange() {
-    inputBarInfoNotifier.value = InputBarInfo(
+    final nextInfo = InputBarInfo(
       draft: prepareDraft(false),
       hintText: prepareHintText(false),
     );
+    if (inputBarInfoNotifier.value != nextInfo) {
+      inputBarInfoNotifier.value = nextInfo;
+    }
   }
 
   void onReactionDataChange() {

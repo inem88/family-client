@@ -12,6 +12,7 @@ import 'package:vocechat_client/ui/chats/chat/input_field/voice_button.dart';
 /// trigger based mentions.
 class AnnotationEditingController extends TextEditingController {
   Map<String, Annotation> _mapping;
+  Set<String> _triggers;
 
   final bool _enableMention;
 
@@ -19,7 +20,8 @@ class AnnotationEditingController extends TextEditingController {
 
   // Generate the Regex pattern for matching all the suggestions in one.
   AnnotationEditingController(this._mapping, this._enableMention)
-      : _pattern = _mapping.keys.isNotEmpty
+      : _triggers = _mapping.values.map((e) => e.trigger).toSet(),
+        _pattern = _mapping.keys.isNotEmpty
             ? "(?:${_mapping.keys.map((key) => RegExp.escape(key)).join('|')})"
                 r"\s"
             : null;
@@ -27,6 +29,7 @@ class AnnotationEditingController extends TextEditingController {
   /// Can be used to get the markup from the controller directly.
   String get markupText {
     if (!_enableMention) return text;
+    if (!_containsMentionTrigger(text)) return text;
 
     final someVal = _mapping.isEmpty
         ? text
@@ -64,15 +67,29 @@ class AnnotationEditingController extends TextEditingController {
 
   set mapping(Map<String, Annotation> _mapping) {
     this._mapping = _mapping;
+    _triggers = _mapping.values.map((e) => e.trigger).toSet();
 
     _pattern = "(?:${_mapping.keys.map((key) => RegExp.escape(key)).join('|')})"
         r"\s";
+  }
+
+  bool _containsMentionTrigger(String value) {
+    if (_triggers.isEmpty) return false;
+    for (final trigger in _triggers) {
+      if (trigger.isNotEmpty && value.contains(trigger)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @override
   TextSpan buildTextSpan(
       {BuildContext? context, TextStyle? style, bool? withComposing}) {
     if (!_enableMention) {
+      return TextSpan(text: text, style: style);
+    }
+    if (!_containsMentionTrigger(text)) {
       return TextSpan(text: text, style: style);
     }
 

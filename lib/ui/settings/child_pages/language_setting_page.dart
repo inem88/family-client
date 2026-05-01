@@ -19,7 +19,9 @@ class _LanguageSettingPageState extends State<LanguageSettingPage> {
   // Please keep Locale consistant with the ones in main.dart
   final List<LanguageItem> languageList = [
     LanguageItem(language: "简体中文", locale: Locale('zh', '')),
-    LanguageItem(language: "English", locale: Locale('en', ''))
+    LanguageItem(language: "English", locale: Locale('en', '')),
+    LanguageItem(language: "Deutsch", locale: Locale('de', '')),
+    LanguageItem(language: "Русский", locale: Locale('ru', '')),
   ];
 
   final ValueNotifier<bool> _isUpdatingLanguage = ValueNotifier(false);

@@ -50,7 +50,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.privoce.vocechatclient"
+        // Отдельный id — ставится рядом со старым VoceChat (com.privoce.vocechatclient), без замены.
+        applicationId = "com.familychat.app"
         minSdk = 21
         targetSdk = 34
         versionCode = flutterVersionCode.toInt()
