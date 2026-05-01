@@ -4,6 +4,12 @@ class AppLocalizationsRu extends AppLocalizationsEn {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get image => 'Картинка';
+
+  @override
+  String get photo => 'Фото';
+
+  @override
   String get tabChats => 'Чаты';
 
   @override

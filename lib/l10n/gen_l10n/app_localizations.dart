@@ -750,6 +750,12 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get image;
 
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
   /// No description provided for @imageBeDeletedDes.
   ///
   /// In en, this message translates to:

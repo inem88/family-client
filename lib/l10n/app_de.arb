@@ -127,7 +127,8 @@
     "hours":"hours",
 
     "idNumber":"ID Number",
-    "image":"Image",
+    "image":"Bild",
+    "photo":"Foto",
     "imageBeDeletedDes":"Image might have been deleted.",
     "inputInvitationLink":"Input Invitation Link",
     "invalidLinkFormat":"Invalid Link Format",

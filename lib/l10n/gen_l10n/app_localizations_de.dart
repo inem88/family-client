@@ -4,6 +4,12 @@ class AppLocalizationsDe extends AppLocalizationsEn {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get image => 'Bild';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
   String get tabContacts => 'Kontakte';
 
   @override

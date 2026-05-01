@@ -338,6 +338,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get image => '图片';
 
   @override
+  String get photo => '照片';
+
+  @override
   String get imageBeDeletedDes => '图片可能已被删除。';
 
   @override

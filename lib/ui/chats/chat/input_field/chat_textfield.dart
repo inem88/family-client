@@ -739,7 +739,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: Text(AppLocalizations.of(context)!.image),
+              title: Text(AppLocalizations.of(context)!.photo),
               onTap: () =>
                   Navigator.of(context).pop(MediaSourceMode.cameraPhoto),
             ),

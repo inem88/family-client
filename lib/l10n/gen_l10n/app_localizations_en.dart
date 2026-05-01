@@ -352,6 +352,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get image => 'Image';
 
   @override
+  String get photo => 'Photo';
+
+  @override
   String get imageBeDeletedDes => 'Image might have been deleted.';
 
   @override
