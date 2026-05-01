@@ -129,6 +129,18 @@ class UserSettingsDao extends Dao<UserSettingsM> {
     return null;
   }
 
+  Future<String?> getRemark(int uid) async {
+    final m = await super.first();
+    if (m != null) {
+      final settings = UserSettings.fromJson(json.decode(m._settings));
+      final remark = settings.remarks?[uid];
+      if (remark != null && remark.isNotEmpty) {
+        return remark;
+      }
+    }
+    return null;
+  }
+
   /// Updates group settings by [gid].
   ///
   /// If no local settings, returns null.
@@ -231,6 +243,26 @@ class UserSettingsDao extends Dao<UserSettingsM> {
       m._settings = json.encode(settings.toJson());
       await super.update(m);
       App.logger.info("UserSettings updated. ${m.values}");
+      return m.settings;
+    }
+    return null;
+  }
+
+  Future<UserSettings?> updateRemark(int uid, String remark) async {
+    final m = await super.first();
+    if (m != null) {
+      final settings = UserSettings.fromJson(json.decode(m._settings));
+      settings.remarks ??= {};
+
+      if (remark.isNotEmpty) {
+        settings.remarks![uid] = remark;
+      } else {
+        settings.remarks!.remove(uid);
+      }
+
+      m._settings = json.encode(settings.toJson());
+      await super.update(m);
+      App.logger.info("UserSettings remark updated. uid: $uid");
       return m.settings;
     }
     return null;

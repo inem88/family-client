@@ -24,6 +24,7 @@ class UserSettings extends Equatable {
 
   Map<int, int>? readIndexGroups;
   Map<int, int>? readIndexUsers;
+  Map<int, String>? remarks;
 
   UserSettings({
     this.burnAfterReadingGroups,
@@ -34,6 +35,7 @@ class UserSettings extends Equatable {
     this.pinnedUsers,
     this.readIndexGroups,
     this.readIndexUsers,
+    this.remarks,
   });
 
   factory UserSettings.fromJson(Map<String, dynamic> json) =>
@@ -50,6 +52,7 @@ class UserSettings extends Equatable {
         pinnedGroups,
         pinnedUsers,
         readIndexGroups,
-        readIndexUsers
+        readIndexUsers,
+        remarks
       ];
 }

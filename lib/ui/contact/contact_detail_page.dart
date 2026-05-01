@@ -8,6 +8,8 @@ import 'package:vocechat_client/app.dart';
 import 'package:vocechat_client/app_consts.dart';
 import 'package:vocechat_client/dao/init_dao/contacts.dart';
 import 'package:vocechat_client/dao/init_dao/user_info.dart';
+import 'package:vocechat_client/dao/init_dao/user_settings.dart';
+import 'package:vocechat_client/globals.dart' as globals;
 import 'package:vocechat_client/models/ui_models/chat_page_controller.dart';
 import 'package:vocechat_client/services/voce_chat_service.dart';
 import 'package:vocechat_client/shared_funcs.dart';
@@ -124,7 +126,7 @@ class _ContactDetailPageState extends State<ContactDetailPage> {
           userInfoM: userInfoM,
           size: VoceAvatarSize.s84,
           enableOnlineStatus: true),
-      title: userInfo.name,
+      title: userInfoM.displayName,
       subtitle: showEmail ? userInfo.email : null,
     );
   }
@@ -155,6 +157,16 @@ class _ContactDetailPageState extends State<ContactDetailPage> {
                 onTap: () {
                   onTapDm(userInfoM, context);
                 }),
+          if (!SharedFuncs.isSelf(userInfoM.uid))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: AppBannerButton(
+                  title: AppLocalizations.of(context)!.nickname,
+                  textColor: AppColors.primaryBlue,
+                  onTap: () {
+                    onTapNickname(context);
+                  }),
+            ),
           if (enableAddFriend)
             ValueListenableBuilder<bool>(
                 valueListenable: enableContact,
@@ -527,6 +539,68 @@ class _ContactDetailPageState extends State<ContactDetailPage> {
 
     if (mounted) {
       setState(() {});
+    }
+  }
+
+  Future<void> onTapNickname(BuildContext context) async {
+    final controller = TextEditingController(
+      text: globals.userSettings.value.remarks?[_userInfoMNotifier.value.uid] ??
+          "",
+    );
+    final value = await showDialog<String>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(AppLocalizations.of(context)!.nickname),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context)!.nickname,
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(AppLocalizations.of(context)!.cancel)),
+              TextButton(
+                  onPressed: () => Navigator.pop(context, controller.text.trim()),
+                  child: Text(AppLocalizations.of(context)!.ok))
+            ],
+          );
+        });
+    controller.dispose();
+
+    if (value == null) {
+      return;
+    }
+
+    showBusyDialog();
+    try {
+      final res =
+          await UserApi().updateContactRemark(_userInfoMNotifier.value.uid, value);
+      if (res.statusCode == 200) {
+        final settings =
+            await UserSettingsDao().updateRemark(_userInfoMNotifier.value.uid, value);
+        if (settings != null) {
+          globals.userSettings.value = settings;
+        }
+        final userInfoM =
+            await UserInfoDao().getUserByUid(_userInfoMNotifier.value.uid);
+        if (userInfoM != null) {
+          _userInfoMNotifier.value = userInfoM;
+          App.app.chatService.fireUser(userInfoM, EventActions.update, true);
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context)!.networkError)));
+      }
+    } catch (e) {
+      App.logger.severe(e);
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.networkError)));
+    } finally {
+      dismissBusyDialog();
     }
   }
 }

@@ -455,6 +455,7 @@ class VoceChatService {
         case usersSnapshotEvent:
         case usersStateEvent:
         case usersStateChangedEvent:
+        case userRemarkEvent:
           eventQueue.add(event);
           break;
 
@@ -524,6 +525,9 @@ class VoceChatService {
           break;
         case usersStateChangedEvent:
           await _handleUsersStateChanged(map);
+          break;
+        case userRemarkEvent:
+          await _handleUserRemark(map);
           break;
 
         default:
@@ -1106,6 +1110,33 @@ class VoceChatService {
     UserSettings userSettings = UserSettings();
 
     {
+      final remarks = map["remarks"];
+      if (remarks != null) {
+        final Map<int, String> remarkMap = {};
+        if (remarks is Map) {
+          remarks.forEach((key, value) {
+            final uid = int.tryParse("$key");
+            final remark = value is String ? value : null;
+            if (uid != null && remark != null) {
+              remarkMap[uid] = remark;
+            }
+          });
+        } else if (remarks is List) {
+          for (final each in remarks) {
+            if (each is Map) {
+              final uid = each["contact_uid"] as int?;
+              final remark = each["remark"] as String?;
+              if (uid != null && remark != null) {
+                remarkMap[uid] = remark;
+              }
+            }
+          }
+        }
+        userSettings.remarks = remarkMap;
+      }
+    }
+
+    {
       // Burn after reading groups
       final burnAfterReadingGroups = map["burn_after_reading_groups"] as List?;
       if (burnAfterReadingGroups != null) {
@@ -1582,6 +1613,30 @@ class VoceChatService {
       }
 
       fireUserStatus(uid, isOnline);
+    } catch (e) {
+      App.logger.severe(e);
+    }
+  }
+
+  Future<void> _handleUserRemark(Map<String, dynamic> map) async {
+    assert(map["type"] == userRemarkEvent);
+
+    try {
+      final uid = map["contact_uid"] as int?;
+      final remark = map["remark"] as String?;
+      if (uid == null || remark == null) {
+        return;
+      }
+
+      final settings = await UserSettingsDao().updateRemark(uid, remark);
+      if (settings != null) {
+        globals.userSettings.value = settings;
+      }
+
+      final userInfoM = await UserInfoDao().getUserByUid(uid);
+      if (userInfoM != null) {
+        fireUser(userInfoM, EventActions.update, afterReady);
+      }
     } catch (e) {
       App.logger.severe(e);
     }

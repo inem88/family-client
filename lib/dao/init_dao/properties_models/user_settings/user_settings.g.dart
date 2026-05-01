@@ -34,6 +34,9 @@ UserSettings _$UserSettingsFromJson(Map<String, dynamic> json) => UserSettings(
       readIndexUsers: (json['read_index_users'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(int.parse(k), e as int),
       ),
+      remarks: (json['remarks'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(int.parse(k), e as String),
+      ),
     );
 
 Map<String, dynamic> _$UserSettingsToJson(UserSettings instance) =>
@@ -54,4 +57,5 @@ Map<String, dynamic> _$UserSettingsToJson(UserSettings instance) =>
           instance.readIndexGroups?.map((k, e) => MapEntry(k.toString(), e)),
       'read_index_users':
           instance.readIndexUsers?.map((k, e) => MapEntry(k.toString(), e)),
+      'remarks': instance.remarks?.map((k, e) => MapEntry(k.toString(), e)),
     };

@@ -17,6 +17,7 @@ const userSettingsChangedEvent = "user_settings_changed";
 const usersSnapshotEvent = "users_snapshot";
 const usersStateEvent = "users_state";
 const usersStateChangedEvent = "users_state_changed";
+const userRemarkEvent = "user_remark";
 
 const chatMsgNormal = "normal";
 const chatMsgReaction = "reaction";

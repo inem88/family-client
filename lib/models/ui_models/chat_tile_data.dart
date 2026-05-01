@@ -76,7 +76,7 @@ class ChatTileData {
         await UserSettingsDao().getDmSettings(this.userInfoM!.value.uid);
     avatarUpdatedAt.value = userInfo.avatarUpdatedAt;
 
-    title.value = userInfo.name;
+    title.value = this.userInfoM!.value.displayName;
 
     final latestMsgM =
         await ChatMsgDao().getDmLatestMsgM(userInfo.uid, withReactions: true);
@@ -244,7 +244,7 @@ class ChatTileData {
     if (chatMsgM.isGroupMsg) {
       final sender = await UserInfoDao().getUserByUid(chatMsgM.fromUid);
 
-      final senderName = sender?.userInfo.name;
+      final senderName = sender?.displayName;
       if (senderName != null &&
           !SharedFuncs.isSelf(sender!.uid) &&
           senderName.isNotEmpty) {

@@ -440,6 +440,16 @@ class UserApi {
         data: {"action": status.name, "target_uid": uid});
   }
 
+  Future<Response> updateContactRemark(int uid, String remark) async {
+    final dio = DioUtil.token(baseUrl: _baseUrl, enableRetry: false);
+    dio.options.headers["content-type"] = "application/json";
+
+    return dio.put("/contact_remark", data: {
+      "contact_uid": uid,
+      "remark": remark,
+    });
+  }
+
   Future<Response<UserInfo?>> search(
       ContactSearchType type, String keyword) async {
     final dio = DioUtil.token(baseUrl: _baseUrl, enableRetry: false);

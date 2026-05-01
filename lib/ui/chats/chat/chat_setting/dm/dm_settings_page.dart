@@ -10,6 +10,7 @@ import 'package:vocechat_client/dao/init_dao/properties_models/user_settings/use
 import 'package:vocechat_client/dao/init_dao/user_info.dart';
 import 'package:vocechat_client/dao/init_dao/user_settings.dart';
 import 'package:vocechat_client/globals.dart' as globals;
+import 'package:vocechat_client/services/voce_chat_service.dart';
 import 'package:vocechat_client/shared_funcs.dart';
 import 'package:vocechat_client/ui/app_colors.dart';
 import 'package:vocechat_client/ui/chats/chat/chat_setting/auto_delete_settings_tile.dart';
@@ -94,7 +95,7 @@ class _DmSettingsPageState extends State<DmSettingsPage> {
           return AvatarInfoTile(
             avatar: VoceUserAvatar.user(
                 userInfoM: userInfoM, size: VoceAvatarSize.s60),
-            title: userInfo.name,
+            title: userInfoM.displayName,
             subtitle: userInfo.email,
           );
         });
@@ -113,7 +114,14 @@ class _DmSettingsPageState extends State<DmSettingsPage> {
                   return SavedItemPage(uid: widget.userInfoNotifier.value.uid);
                 })));
               },
-            )
+            ),
+            if (widget.userInfoNotifier.value.uid != App.app.userDb?.uid)
+              BannerTile(
+                title: AppLocalizations.of(context)!.nickname,
+                onTap: () {
+                  _editNickname();
+                },
+              )
           ]),
           SizedBox(height: 8),
           BannerTileGroup(bannerTileList: [
@@ -343,5 +351,60 @@ class _DmSettingsPageState extends State<DmSettingsPage> {
   void showNetworkErrorBar() {
     ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.networkError)));
+  }
+
+  Future<void> _editNickname() async {
+    final uid = widget.userInfoNotifier.value.uid;
+    final controller = TextEditingController(
+        text: globals.userSettings.value.remarks?[uid] ?? "");
+
+    final value = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: Text(AppLocalizations.of(context)!.nickname),
+              content: TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.nickname,
+                ),
+              ),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(AppLocalizations.of(context)!.cancel)),
+                TextButton(
+                    onPressed: () => Navigator.pop(context, controller.text.trim()),
+                    child: Text(AppLocalizations.of(context)!.ok)),
+              ],
+            ));
+    controller.dispose();
+
+    if (value == null) {
+      return;
+    }
+
+    showBusyDialog();
+    try {
+      final res = await UserApi().updateContactRemark(uid, value);
+      if (res.statusCode == 200) {
+        final settings = await UserSettingsDao().updateRemark(uid, value);
+        if (settings != null) {
+          globals.userSettings.value = settings;
+        }
+        final userInfoM = await UserInfoDao().getUserByUid(uid);
+        if (userInfoM != null) {
+          widget.userInfoNotifier.value = userInfoM;
+          App.app.chatService.fireUser(userInfoM, EventActions.update, true);
+        }
+      } else {
+        showNetworkErrorBar();
+      }
+    } catch (e) {
+      App.logger.severe(e);
+      showNetworkErrorBar();
+    } finally {
+      dismissBusyDialog();
+    }
   }
 }

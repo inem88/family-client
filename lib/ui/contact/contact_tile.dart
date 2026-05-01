@@ -55,7 +55,7 @@ class _ContactTileState extends State<ContactTile> {
                   text: TextSpan(
                 style: AppTextStyles.listTileTitle,
                 children: [
-                  TextSpan(text: widget.userInfoM.userInfo.name),
+                  TextSpan(text: widget.userInfoM.displayName),
                   if (widget.isSelf)
                     TextSpan(
                         text: " (${AppLocalizations.of(context)!.you})",

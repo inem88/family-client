@@ -186,7 +186,7 @@ class _ChatBarState extends State<ChatBar> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  userInfoM.userInfo.name,
+                  userInfoM.displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.titleLarge,

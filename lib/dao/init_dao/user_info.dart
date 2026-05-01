@@ -14,6 +14,7 @@ import 'package:vocechat_client/app.dart';
 import 'package:vocechat_client/dao/dao.dart';
 import 'package:vocechat_client/dao/init_dao/contacts.dart';
 import 'package:vocechat_client/dao/init_dao/properties_models/user_properties.dart';
+import 'package:vocechat_client/globals.dart' as globals;
 
 class UserInfoM extends ISuspensionBean with M, EquatableMixin {
   int uid = -1;
@@ -42,7 +43,7 @@ class UserInfoM extends ISuspensionBean with M, EquatableMixin {
     try {
       String initial;
 
-      initial = PinyinHelper.getFirstWordPinyin(userInfo.name)
+      initial = PinyinHelper.getFirstWordPinyin(displayName)
           .substring(0, 1)
           .toUpperCase();
 
@@ -60,6 +61,14 @@ class UserInfoM extends ISuspensionBean with M, EquatableMixin {
 
   UserInfo get userInfo {
     return UserInfo.fromJson(jsonDecode(info));
+  }
+
+  String get displayName {
+    final remark = globals.userSettings.value.remarks?[uid];
+    if (remark != null && remark.isNotEmpty) {
+      return remark;
+    }
+    return userInfo.name;
   }
 
   UserProperties get properties {
