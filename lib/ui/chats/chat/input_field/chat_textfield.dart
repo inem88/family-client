@@ -31,6 +31,7 @@ import 'package:wechat_camera_picker/wechat_camera_picker.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 
 enum InputType { text, voice }
+enum CameraCaptureMode { photo, video }
 
 class ChatTextField extends StatefulWidget {
   final ValueNotifier<GroupInfoM>? groupInfoMNotifier;
@@ -709,6 +710,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
     final List<AssetEntity>? assetsResult = await AssetPicker.pickAssets(
       context,
       pickerConfig: AssetPickerConfig(
+        requestType: RequestType.common,
         limitedPermissionOverlayPredicate: (s) =>
             s == PermissionState.authorized,
         maxAssets: maxAssetsCount,
@@ -726,31 +728,17 @@ class _ChatTextFieldState extends State<ChatTextField> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () async {
-                bool cameraPermissionDenied =
-                    (await Permission.camera.request()) !=
-                        PermissionStatus.granted;
-                bool microphonePermissionDenied =
-                    (await Permission.microphone.request()) !=
-                        PermissionStatus.granted;
+                final mode = await _showCameraCaptureModeSelector(context);
+                if (mode == null) return;
 
-                if (cameraPermissionDenied || microphonePermissionDenied) {
-                  showAppAlert(
-                      context: context,
-                      title: AppLocalizations.of(context)!
-                          .chatTextFieldCameraMicrophonePermission,
-                      content: AppLocalizations.of(context)!
-                          .chatTextFieldCameraMicrophonePermissionContent,
-                      actions: [
-                        AppAlertDialogAction(
-                            text: AppLocalizations.of(context)!.ok,
-                            action: () => Navigator.of(context).pop())
-                      ]);
-                } else {
-                  Feedback.forTap(context);
-                  final AssetEntity? result = await pickFromCamera(context);
-                  if (result != null) {
-                    Navigator.of(context).pop(<AssetEntity>[...assets, result]);
-                  }
+                final hasPermission = await _requestCameraPermission(mode);
+                if (!hasPermission) return;
+
+                Feedback.forTap(context);
+                final AssetEntity? result =
+                    await pickFromCamera(context, mode: mode);
+                if (result != null) {
+                  Navigator.of(context).pop(<AssetEntity>[...assets, result]);
                 }
               },
               child: const Center(
@@ -780,11 +768,69 @@ class _ChatTextFieldState extends State<ChatTextField> {
     });
   }
 
-  Future<AssetEntity?> pickFromCamera(BuildContext c) {
+  Future<AssetEntity?> pickFromCamera(BuildContext c,
+      {required CameraCaptureMode mode}) {
     return CameraPicker.pickFromCamera(
       c,
-      pickerConfig: const CameraPickerConfig(enableRecording: true),
+      pickerConfig: CameraPickerConfig(
+        enableRecording: mode == CameraCaptureMode.video,
+        onlyEnableRecording: mode == CameraCaptureMode.video,
+        enableTapRecording: mode == CameraCaptureMode.video,
+      ),
     );
+  }
+
+  Future<CameraCaptureMode?> _showCameraCaptureModeSelector(
+      BuildContext context) {
+    return showModalBottomSheet<CameraCaptureMode>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: Text(AppLocalizations.of(context)!.image),
+              onTap: () => Navigator.of(context).pop(CameraCaptureMode.photo),
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam),
+              title: Text(AppLocalizations.of(context)!.video),
+              onTap: () => Navigator.of(context).pop(CameraCaptureMode.video),
+            ),
+            ListTile(
+              title: Text(AppLocalizations.of(context)!.cancel),
+              onTap: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _requestCameraPermission(CameraCaptureMode mode) async {
+    final cameraPermissionGranted =
+        (await Permission.camera.request()) == PermissionStatus.granted;
+    final needMicrophone = mode == CameraCaptureMode.video;
+    final microphonePermissionGranted = needMicrophone
+        ? (await Permission.microphone.request()) == PermissionStatus.granted
+        : true;
+
+    if (!cameraPermissionGranted || !microphonePermissionGranted) {
+      showAppAlert(
+          context: context,
+          title:
+              AppLocalizations.of(context)!.chatTextFieldCameraMicrophonePermission,
+          content: AppLocalizations.of(context)!
+              .chatTextFieldCameraMicrophonePermissionContent,
+          actions: [
+            AppAlertDialogAction(
+                text: AppLocalizations.of(context)!.ok,
+                action: () => Navigator.of(context).pop())
+          ]);
+      return false;
+    }
+    return true;
   }
 
   void _sendFile() async {
