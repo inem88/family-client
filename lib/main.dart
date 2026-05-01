@@ -188,6 +188,7 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
       case AppLifecycleState.paused:
         App.logger.info('App lifecycle: app paused');
 
+        App.app.chatService?.pausePersistentConnection();
         shouldRefresh = true;
 
         break;
@@ -198,6 +199,7 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
       default:
         App.logger.info('App lifecycle: app detached');
 
+        App.app.chatService?.pausePersistentConnection();
         shouldRefresh = true;
 
         break;
@@ -414,12 +416,14 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
 
   Future<void> _updateConnectionStatus(List<ConnectivityResult> results) async {
     App.logger.info("Connectivity: $results");
-    if (results.any((r) =>
-        r == ConnectivityResult.wifi ||
-        r == ConnectivityResult.mobile ||
-        r == ConnectivityResult.none)) {
-      await _connect();
+    final hasNetwork = results.any((r) => r != ConnectivityResult.none);
+
+    if (!hasNetwork) {
+      App.app.chatService?.pausePersistentConnection();
+      return;
     }
+
+    await _connect();
   }
 
   Future<void> _connect() async {

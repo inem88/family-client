@@ -115,6 +115,9 @@ abstract class PersistentConnection {
   Future<void> generalClose() async {
     _isConnected = false;
     _isConnecting = false;
+    // Stop pending reconnects when connection is intentionally closed.
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     App.app.statusService?.fireSseLoading(PersConnStatus.disconnected);
     fireAfterReady(false);
     App.logger.info("Persistent Connection (${type.name}) closed.");

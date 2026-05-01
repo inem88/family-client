@@ -79,8 +79,13 @@ class VoceChatService {
     mainTaskQueue.cancel();
     eventQueue.clear();
     readIndexTimer.cancel();
-    // VoceWebSocket().close();
-    VoceSse().close();
+    pausePersistentConnection();
+  }
+
+  Future<void> pausePersistentConnection() async {
+    // Make background behavior explicit: no long-lived socket while paused.
+    await VoceSse().close();
+    await VoceWebSocket().close();
   }
 
   final Set<UsersAware> _userListeners = {};
