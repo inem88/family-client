@@ -8,12 +8,12 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_portal/flutter_portal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_logger/simple_logger.dart';
-import 'package:uni_links/uni_links.dart';
+import 'package:app_links/app_links.dart';
 import 'package:vocechat_client/app.dart';
 import 'package:vocechat_client/dao/org_dao/chat_server.dart';
 import 'package:vocechat_client/dao/org_dao/status.dart';
@@ -138,7 +138,8 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
   /// When app lifecycle goes through [resumed], it is set back to false.
   bool shouldRefresh = false;
   final Connectivity _connectivity = Connectivity();
-  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
+  late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;
+  final AppLinks _appLinks = AppLinks();
   Locale? _locale;
 
   /// When network changes, such as from wi-fi to data, a relay is set to avoid
@@ -354,14 +355,13 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
   void switchServerOnNotification(String serverId, int? uid, int? gid) async {}
 
   void _handleIncomingUniLink() async {
-    uriLinkStream.listen((Uri? uri) async {
-      if (uri == null) return;
+    _appLinks.uriLinkStream.listen((Uri uri) async {
       _parseLink(uri);
     });
   }
 
   void _handleInitUniLink() async {
-    final initialUri = await getInitialUri();
+    final initialUri = await _appLinks.getInitialLink();
     if (initialUri == null) return;
     _parseLink(initialUri);
   }
@@ -412,11 +412,12 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
 
   void onInactive() {}
 
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
-    App.logger.info("Connectivity: $result");
-    if (result == ConnectivityResult.wifi ||
-        result == ConnectivityResult.mobile ||
-        result == ConnectivityResult.none) {
+  Future<void> _updateConnectionStatus(List<ConnectivityResult> results) async {
+    App.logger.info("Connectivity: $results");
+    if (results.any((r) =>
+        r == ConnectivityResult.wifi ||
+        r == ConnectivityResult.mobile ||
+        r == ConnectivityResult.none)) {
       await _connect();
     }
   }

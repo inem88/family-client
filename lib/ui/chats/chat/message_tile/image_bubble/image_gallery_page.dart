@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:saver_gallery/saver_gallery.dart';
 import 'package:vocechat_client/app.dart';
@@ -296,7 +296,7 @@ class _ImageGalleryPageState extends State<ImageGalleryPage>
       final imageBytes = await image.readAsBytes();
 
       final result = await SaverGallery.saveImage(imageBytes,
-          name: name, androidExistNotSave: false);
+          fileName: name, skipIfExists: false);
 
       if (result.isSuccess) {
         _saveBtnStatus.value = ButtonStatus.success;

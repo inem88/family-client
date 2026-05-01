@@ -1,0 +1,11 @@
+build/
+.dart_tool/
+**/build/
+*.iml
+.idea/
+.vscode/
+*.log
+.git/
+
+# Пути SDK с хоста не должны попадать в контекст.
+android/local.properties

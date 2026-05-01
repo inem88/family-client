@@ -5,9 +5,10 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:cross_file/cross_file.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:voce_widgets/voce_widgets.dart';
 import 'package:vocechat_client/api/lib/group_api.dart';
@@ -254,7 +255,7 @@ class _InviteUserPageState extends State<InviteUserPage> {
       final file = await File('${tempDir.path}/invitation.jpg').create();
       await file.writeAsBytes(pngBytes);
 
-      await Share.shareFiles([file.path]);
+      await Share.shareXFiles([XFile(file.path)]);
     } catch (e) {
       App.logger.severe(e);
     }

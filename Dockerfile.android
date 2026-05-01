@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+# Сборка: DOCKER_BUILDKIT=1 docker build --network=host -f Dockerfile.android -t vocechat-client-apk .
+#
+# Для воспроизводимости замените тег stable на конкретный, например :3.29.0 или digest образа.
+FROM ghcr.io/cirruslabs/flutter:stable
+
+WORKDIR /build
+
+# Слой кэшируется, пока не меняются зависимости (pubspec / lock).
+COPY pubspec.yaml pubspec.lock ./
+RUN --mount=type=cache,target=/root/.pub-cache \
+    flutter pub get
+
+# Остальной проект — инвалидирует только шаги ниже.
+COPY . .
+
+RUN rm -f android/local.properties
+
+RUN --mount=type=cache,target=/root/.pub-cache \
+    flutter gen-l10n
+
+# Не используем pub upgrade: ломает воспроизводимость и может тянуть старые плагины под ^constraints.
+# Кэш Android SDK: образ обычно не содержит все platform/build-tools/ndk под ваш проект —
+# в логах появляется "Install Android SDK Platform 35". Без mount при каждом чистом
+# прогоне шага всё качается снова; cache сохраняет platforms/build-tools/ndk между сборками.
+# Первый прогон после сброса кэша BuildKit всё равно скачает пакеты один раз.
+RUN --mount=type=cache,target=/root/.pub-cache \
+    --mount=type=cache,target=/root/.gradle \
+    --mount=type=cache,target=/opt/android-sdk-linux/platforms,sharing=locked \
+    --mount=type=cache,target=/opt/android-sdk-linux/build-tools,sharing=locked \
+    --mount=type=cache,target=/opt/android-sdk-linux/ndk,sharing=locked \
+    flutter build apk --release

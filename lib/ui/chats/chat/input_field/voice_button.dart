@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:vocechat_client/main.dart';
@@ -45,7 +45,7 @@ class _VoiceButtonState extends State<VoiceButton> {
 
   ValueNotifier<int> recordDuration = ValueNotifier(0);
   Timer? _timer;
-  final record = Record();
+  final AudioRecorder _audioRecorder = AudioRecorder();
 
   AudioFilePathInfo? _audioFilePathInfo;
 
@@ -75,6 +75,7 @@ class _VoiceButtonState extends State<VoiceButton> {
 
   @override
   void dispose() {
+    unawaited(_audioRecorder.dispose());
     super.dispose();
   }
 
@@ -230,18 +231,21 @@ class _VoiceButtonState extends State<VoiceButton> {
   void _startsRecording() async {
     if (_timer != null && _timer!.isActive) return;
 
-    if (await record.hasPermission()) {
+    if (await _audioRecorder.hasPermission()) {
       final audioPathInfo = await _generateAudioPathInfo();
       final path = await audioPathInfo.filePath;
 
       // Must be called before start to ensure recording is saved.
       await File(path).create(recursive: true);
 
-      await record.start(
-          path: path,
+      await _audioRecorder.start(
+        const RecordConfig(
           encoder: AudioEncoder.aacLc,
           bitRate: 16000,
-          samplingRate: 8000);
+          sampleRate: 8000,
+        ),
+        path: path,
+      );
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
         recordDuration.value++;
       });
@@ -251,7 +255,7 @@ class _VoiceButtonState extends State<VoiceButton> {
   }
 
   void _stopsRecording() async {
-    final path = await record.stop();
+    final path = await _audioRecorder.stop();
     _timer?.cancel();
 
     if (_previousVoiceButtonType == VoiceButtonType.cancelling ||

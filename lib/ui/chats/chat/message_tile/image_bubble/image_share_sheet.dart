@@ -15,7 +15,7 @@ import 'package:vocechat_client/dao/init_dao/group_info.dart';
 import 'package:vocechat_client/dao/init_dao/user_info.dart';
 import 'package:vocechat_client/ui/app_colors.dart';
 import 'package:vocechat_client/ui/app_icons_icons.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar_size.dart';
 
 import 'package:vocechat_client/ui/widgets/avatar/voce_channel_avatar.dart';
@@ -211,7 +211,7 @@ class _ImageShareSheetState extends State<ImageShareSheet> {
       final imageBytes = await image.readAsBytes();
 
       final result = await SaverGallery.saveImage(imageBytes,
-          name: name, androidExistNotSave: false);
+          fileName: name, skipIfExists: false);
 
       if (result.isSuccess) {
         _saveBtnStatus.value = ButtonStatus.success;
