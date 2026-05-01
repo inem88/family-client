@@ -11,18 +11,27 @@ import 'package:vocechat_client/services/file_handler.dart';
 import 'package:vocechat_client/services/file_handler/video_thumb_handler.dart';
 import 'package:vocechat_client/ui/app_colors.dart';
 import 'package:vocechat_client/ui/chats/chat/message_tile/tile_pages/video_page.dart';
+import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/chat_video_preview_coordinator.dart';
 
 class VoceVideoBubble extends StatefulWidget {
   final ChatMsgM chatMsgM;
+  final ChatVideoPreviewCoordinator? previewCoordinator;
 
-  const VoceVideoBubble({required this.chatMsgM, super.key});
+  const VoceVideoBubble(
+      {required this.chatMsgM, this.previewCoordinator, super.key});
 
   @override
   State<VoceVideoBubble> createState() => _VoceVideoBubbleState();
 }
 
-class _VoceVideoBubbleState extends State<VoceVideoBubble> {
+class _VoceVideoBubbleState extends State<VoceVideoBubble>
+    implements ChatVideoPreviewTarget {
   File? _thumbFile;
+  File? _videoFile;
+  VideoPlayerController? _previewController;
+  bool _isPreviewLoading = false;
+  bool _isPreviewReady = false;
+
   final ValueNotifier<VideoBubbleStatus> status =
       ValueNotifier(VideoBubbleStatus.ready);
   final ValueNotifier<double> progress = ValueNotifier(0);
@@ -32,6 +41,19 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble> {
     super.initState();
 
     _fetchThumb();
+    widget.previewCoordinator?.registerTarget(this);
+    widget.previewCoordinator?.activeLocalMid.addListener(_onActiveChanged);
+    _onActiveChanged();
+  }
+
+  @override
+  void dispose() {
+    widget.previewCoordinator?.activeLocalMid.removeListener(_onActiveChanged);
+    widget.previewCoordinator?.unregisterTarget(this);
+    _previewController?.dispose();
+    status.dispose();
+    progress.dispose();
+    super.dispose();
   }
 
   @override
@@ -60,7 +82,9 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble> {
     return SizedBox(
       width: double.maxFinite,
       height: double.maxFinite,
-      child: _thumbFile != null
+      child: _isPreviewReady && _previewController != null
+          ? VideoPlayer(_previewController!)
+          : _thumbFile != null
           ? ValueListenableBuilder<VideoBubbleStatus>(
               valueListenable: status,
               builder: (context, status, child) {
@@ -95,6 +119,9 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble> {
   }
 
   Widget _buildButton(double buttonSize) {
+    if (_isPreviewReady) {
+      return const SizedBox.shrink();
+    }
     return Center(
       child: ValueListenableBuilder<VideoBubbleStatus>(
         valueListenable: status,
@@ -160,13 +187,72 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble> {
 
       if (file == null) {
         status.value = VideoBubbleStatus.error;
+        return;
       }
 
+      _videoFile = file;
       _pushToVideoPage(file);
     } catch (e) {
       App.logger.severe(e);
     }
     status.value = VideoBubbleStatus.ready;
+  }
+
+  void _onActiveChanged() {
+    if (!mounted) {
+      return;
+    }
+    final isActive = widget.previewCoordinator?.activeLocalMid.value == localMid;
+    if (isActive) {
+      _startPreview();
+    } else {
+      _pausePreview();
+    }
+  }
+
+  Future<void> _startPreview() async {
+    if (_isPreviewLoading) {
+      return;
+    }
+    if (_previewController != null) {
+      await _previewController!.play();
+      return;
+    }
+    _isPreviewLoading = true;
+    try {
+      File? file = _videoFile;
+      file ??= await FileHandler.singleton.getLocalFile(widget.chatMsgM);
+      if (file == null) {
+        file = await FileHandler.singleton.getFile(widget.chatMsgM, (_, __) {});
+      }
+      if (!mounted || file == null) {
+        return;
+      }
+      _videoFile = file;
+      final controller = VideoPlayerController.file(file);
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      _previewController = controller;
+      _isPreviewReady = true;
+      setState(() {});
+      await _previewController?.play();
+    } catch (e) {
+      App.logger.severe(e);
+    } finally {
+      _isPreviewLoading = false;
+    }
+  }
+
+  Future<void> _pausePreview() async {
+    if (_previewController == null) {
+      return;
+    }
+    await _previewController?.pause();
   }
 
   void _pushToVideoPage(File? file) async {
@@ -185,6 +271,29 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble> {
       Navigator.of(context).push(MaterialPageRoute(
           builder: (context) => VideoPage(chewieController, file)));
     });
+  }
+
+  @override
+  String get localMid => widget.chatMsgM.localMid;
+
+  @override
+  double? distanceToViewportCenter({
+    required double viewportTop,
+    required double viewportBottom,
+    required double viewportCenter,
+  }) {
+    final render = context.findRenderObject();
+    if (render is! RenderBox || !render.hasSize) {
+      return null;
+    }
+    final topLeft = render.localToGlobal(Offset.zero);
+    final itemTop = topLeft.dy;
+    final itemBottom = itemTop + render.size.height;
+    if (itemBottom <= viewportTop || itemTop >= viewportBottom) {
+      return null;
+    }
+    final itemCenter = itemTop + render.size.height / 2;
+    return (itemCenter - viewportCenter).abs();
   }
 }
 

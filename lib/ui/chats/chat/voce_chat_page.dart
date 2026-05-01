@@ -34,6 +34,7 @@ import 'package:vocechat_client/ui/chats/chat/input_field/chat_textfield.dart';
 import 'package:vocechat_client/ui/chats/chat/msg_actions/msg_action_sheet.dart';
 import 'package:vocechat_client/ui/chats/chat/msg_actions/msg_action_tile.dart';
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_msg_tile.dart';
+import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/chat_video_preview_coordinator.dart';
 import 'package:vocechat_client/ui/contact/contact_detail_page.dart';
 import 'package:vocechat_client/ui/widgets/app_busy_dialog.dart';
 import 'package:vocechat_client/ui/widgets/channel_start.dart';
@@ -107,6 +108,9 @@ class _VoceChatPageState extends State<VoceChatPage>
   final ValueNotifier<bool> enableContact = ValueNotifier(false);
 
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _msgListViewportKey = GlobalKey();
+  final ChatVideoPreviewCoordinator _videoPreviewCoordinator =
+      ChatVideoPreviewCoordinator();
 
   /// The animation controller for the message tile.
   late final AnimationController _aniController;
@@ -125,7 +129,9 @@ class _VoceChatPageState extends State<VoceChatPage>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.jumpTo(0);
+      _recomputeVideoPreviewCandidate();
     });
+    _scrollController.addListener(_onScrollChanged);
 
     widget.controller.addScrollToBottomListener(_scrollToBottom);
 
@@ -153,8 +159,10 @@ class _VoceChatPageState extends State<VoceChatPage>
   void dispose() {
     VoceAudioService().clear();
     widget.controller.removeScrollToBottomListener(_scrollToBottom);
+    _scrollController.removeListener(_onScrollChanged);
 
     _aniController.dispose();
+    _videoPreviewCoordinator.dispose();
 
     App.app.chatService.unsubscribeChatServer((chatServerM) async {
       enableContact.value =
@@ -784,16 +792,42 @@ class _VoceChatPageState extends State<VoceChatPage>
     });
   }
 
+  void _onScrollChanged() {
+    _recomputeVideoPreviewCandidate();
+  }
+
+  void _recomputeVideoPreviewCandidate() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final renderObject =
+          _msgListViewportKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.hasSize) {
+        return;
+      }
+      final topLeft = renderObject.localToGlobal(Offset.zero);
+      final viewportTop = topLeft.dy;
+      final viewportBottom = viewportTop + renderObject.size.height;
+      _videoPreviewCoordinator.recomputeActive(
+        viewportTop: viewportTop,
+        viewportBottom: viewportBottom,
+      );
+    });
+  }
+
   Widget _buildVoceMsgList() {
     return Expanded(
-      child: Scrollbar(
-        controller: _scrollController,
-        child: AnimatedList(
-          key: widget.controller.listKey,
+      child: Container(
+        key: _msgListViewportKey,
+        child: Scrollbar(
           controller: _scrollController,
-          reverse: true,
-          initialItemCount: widget.controller.tileDataList.length + 1,
-          itemBuilder: (context, index, animation) {
+          child: AnimatedList(
+            key: widget.controller.listKey,
+            controller: _scrollController,
+            reverse: true,
+            initialItemCount: widget.controller.tileDataList.length + 1,
+            itemBuilder: (context, index, animation) {
             if (index == widget.controller.tileDataList.length) {
               widget.controller.reachesEnd.then((reachesEnd) {
                 if (!reachesEnd) {
@@ -827,6 +861,7 @@ class _VoceChatPageState extends State<VoceChatPage>
             final msgTile = VoceMsgTile(
               tileData: tileData,
               sizeFactor: ani,
+              videoPreviewCoordinator: _videoPreviewCoordinator,
               enableSelection: selectEnabled,
               onSelectChange: (tileData, selected) {
                 final chatMsgM = tileData.chatMsgMNotifier;
@@ -894,7 +929,8 @@ class _VoceChatPageState extends State<VoceChatPage>
                   );
                 },
                 child: msgTile);
-          },
+            },
+          ),
         ),
       ),
     );

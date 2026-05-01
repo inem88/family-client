@@ -24,6 +24,7 @@ import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_archive_bubble.
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_file_bubble.dart';
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_markdown_bubble.dart';
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_reply_bubble.dart';
+import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/chat_video_preview_coordinator.dart';
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_text_bubble.dart';
 import 'package:vocechat_client/ui/chats/chat/voce_msg_tile/voce_video_bubble.dart';
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar_size.dart';
@@ -33,6 +34,7 @@ class VoceMsgTile extends StatefulWidget {
   final MsgTileData tileData;
   final Animation<double> sizeFactor;
   final void Function()? onTapAvatar;
+  final ChatVideoPreviewCoordinator? videoPreviewCoordinator;
 
   // Selection
   final ValueNotifier<bool>? enableSelection;
@@ -42,6 +44,7 @@ class VoceMsgTile extends StatefulWidget {
     Key? key,
     required this.tileData,
     required this.sizeFactor,
+    this.videoPreviewCoordinator,
     this.enableSelection,
     this.onSelectChange,
     this.onTapAvatar,
@@ -413,7 +416,9 @@ class _VoceMsgTileState extends State<VoceMsgTile> {
                   tileData: widget.tileData);
             } else if (chatMsgM.isVideoMsg) {
               return VoceVideoBubble(
-                  key: ObjectKey(chatMsgM), chatMsgM: chatMsgM);
+                  key: ObjectKey(chatMsgM),
+                  chatMsgM: chatMsgM,
+                  previewCoordinator: widget.videoPreviewCoordinator);
             } else {
               final msgNormal = chatMsgM.msgNormal!;
               final path = msgNormal.content;
