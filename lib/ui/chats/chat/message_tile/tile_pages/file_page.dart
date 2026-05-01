@@ -1,12 +1,14 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:chewie/chewie.dart';
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mime/mime.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import 'package:vocechat_client/app.dart';
@@ -49,8 +51,6 @@ class _FilePageState extends State<FilePage> {
   File? _localFile;
 
   final ValueNotifier<bool> _enableShare = ValueNotifier(false);
-
-  final downloadsPath = '/storage/emulated/0/Download';
 
   @override
   void initState() {
@@ -194,7 +194,7 @@ class _FilePageState extends State<FilePage> {
                           width: double.maxFinite,
                           child: CupertinoButton.filled(
                               padding: EdgeInsets.zero,
-                              onPressed: _saveToDownloads,
+                              onPressed: () => _saveToDownloads(context),
                               child: Text(
                                   AppLocalizations.of(context)!.saveToDownloads,
                                   maxLines: 1,
@@ -212,30 +212,74 @@ class _FilePageState extends State<FilePage> {
     );
   }
 
-  Future<bool> _saveToDownloads() async {
-    try {
-      await Permission.storage.request().isGranted.then((value) async {
-        if (value) {
-          // final externalFile = await _localFile!
-          //     .copy("$downloadsPath/${widget.fileName}.${widget.extension}");
-
-          return true;
-        } else {
-          await showAppAlert(
-              context: context,
-              title: AppLocalizations.of(context)!.permissionRequired,
-              content: AppLocalizations.of(context)!.permissionRequiredDes,
-              actions: [
-                AppAlertDialogAction(
-                    text: AppLocalizations.of(context)!.ok,
-                    action: () => Navigator.of(context).pop())
-              ]);
-        }
-      });
-    } catch (e) {
-      App.logger.severe(e);
+  /// Uses the system "save as" flow (SAF / scoped storage on Android 10+).
+  /// Does not rely on [WRITE_EXTERNAL_STORAGE], which is unavailable / useless
+  /// on modern Android when saving arbitrary files.
+  Future<void> _saveToDownloads(BuildContext context) async {
+    if (_localFile == null || !await _localFile!.exists()) {
+      if (!mounted) return;
+      await showAppAlert(
+          context: context,
+          title: AppLocalizations.of(context)!.filePageCantFindFile,
+          content: AppLocalizations.of(context)!.filePageCantFindFileContent,
+          actions: [
+            AppAlertDialogAction(
+                text: AppLocalizations.of(context)!.ok,
+                action: () => Navigator.of(context).pop())
+          ]);
+      return;
     }
-    return false;
+
+    try {
+      final Uint8List bytes = await _localFile!.readAsBytes();
+      final String ext = widget.extension;
+      final String lower = ext.toLowerCase();
+
+      MimeType mimeType = MimeType.other;
+      String? customMime;
+      if (lower == 'apk') {
+        mimeType = MimeType.custom;
+        customMime = 'application/vnd.android.package-archive';
+      } else if (lower == 'pdf') {
+        mimeType = MimeType.pdf;
+      } else {
+        final String? guessed =
+            lookupMimeType('file.$ext', headerBytes: bytes);
+        if (guessed != null) {
+          mimeType = MimeType.custom;
+          customMime = guessed;
+        }
+      }
+
+      final String? path = await FileSaver.instance.saveAs(
+        name: widget.fileName,
+        bytes: bytes,
+        fileExtension: ext,
+        mimeType: mimeType,
+        customMimeType: customMime,
+      );
+
+      if (!mounted) return;
+      if (path != null && path.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context)!.savedSuccessfully)),
+        );
+      }
+    } catch (e, st) {
+      App.logger.severe(e);
+      App.logger.severe(st);
+      if (!mounted) return;
+      await showAppAlert(
+          context: context,
+          title: AppLocalizations.of(context)!.saveFailed,
+          actions: [
+            AppAlertDialogAction(
+                text: AppLocalizations.of(context)!.ok,
+                action: () => Navigator.of(context).pop())
+          ]);
+    }
   }
 
   /// To replace internal filename (localMid) with real name, making shared file
