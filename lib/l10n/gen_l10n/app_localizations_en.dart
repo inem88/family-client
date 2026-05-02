@@ -188,6 +188,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open this message. Try loading more history.';
 
   @override
+  String get chatJumpToLatest => 'Latest messages';
+
+  @override
   String get settingsPageTitle => 'Settings';
 
   @override

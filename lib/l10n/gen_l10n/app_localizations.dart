@@ -432,6 +432,12 @@ abstract class AppLocalizations {
   /// **'Could not open this message. Try loading more history.'**
   String get chatMessageSearchJumpFailed;
 
+  /// No description provided for @chatJumpToLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest messages'**
+  String get chatJumpToLatest;
+
   /// No description provided for @settingsPageTitle.
   ///
   /// In en, this message translates to:

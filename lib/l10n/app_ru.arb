@@ -66,6 +66,7 @@
     "chatMessageSearchHint": "Поиск сообщений",
     "chatMessageSearchEmpty": "Сообщений не найдено",
     "chatMessageSearchJumpFailed": "Не удалось открыть сообщение. Загрузите историю ещё раз.",
+    "chatJumpToLatest": "К последним сообщениям",
 
     "settingsPageTitle": "Настройки",
     "settingsPageEdit": "Изменить",

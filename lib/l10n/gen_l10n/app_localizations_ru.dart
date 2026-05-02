@@ -193,6 +193,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось открыть сообщение. Загрузите историю ещё раз.';
 
   @override
+  String get chatJumpToLatest => 'К последним сообщениям';
+
+  @override
   String get settingsPageTitle => 'Настройки';
 
   @override

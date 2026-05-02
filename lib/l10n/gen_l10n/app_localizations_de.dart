@@ -188,6 +188,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nachricht konnte nicht geöffnet werden. Mehr Verlauf laden.';
 
   @override
+  String get chatJumpToLatest => 'Neueste Nachrichten';
+
+  @override
   String get settingsPageTitle => 'Einstellungen';
 
   @override

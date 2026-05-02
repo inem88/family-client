@@ -116,6 +116,9 @@ class _VoceChatPageState extends State<VoceChatPage>
   /// Scroll targets for jumping to a message after search.
   final Map<int, GlobalKey> _msgAnchorKeys = {};
 
+  /// Show “jump to latest” when scrolled away from newest (reverse list: offset away from 0).
+  final ValueNotifier<bool> _showJumpToLatest = ValueNotifier(false);
+
   /// The animation controller for the message tile.
   late final AnimationController _aniController;
 
@@ -133,6 +136,7 @@ class _VoceChatPageState extends State<VoceChatPage>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.jumpTo(0);
+      _updateJumpToLatestVisibility();
       _recomputeVideoPreviewCandidate();
     });
     _scrollController.addListener(_onScrollChanged);
@@ -167,6 +171,7 @@ class _VoceChatPageState extends State<VoceChatPage>
 
     _aniController.dispose();
     _videoPreviewCoordinator.dispose();
+    _showJumpToLatest.dispose();
 
     App.app.chatService.unsubscribeChatServer((chatServerM) async {
       enableContact.value =
@@ -224,10 +229,59 @@ class _VoceChatPageState extends State<VoceChatPage>
                 )
               ],
             ),
+            _buildJumpToLatestFab(),
             BusyDialog(busy: _isBusy)
           ],
         )),
       ),
+    );
+  }
+
+  Widget _buildJumpToLatestFab() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: selectEnabled,
+      builder: (context, selecting, _) {
+        if (selecting) {
+          return const SizedBox.shrink();
+        }
+        return ValueListenableBuilder<bool>(
+          valueListenable: _showJumpToLatest,
+          builder: (context, show, _) {
+            if (!show) {
+              return const SizedBox.shrink();
+            }
+            final l10n = AppLocalizations.of(context)!;
+            return Positioned(
+              right: 10,
+              bottom: 70,
+              child: Tooltip(
+                message: l10n.chatJumpToLatest,
+                child: SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Material(
+                    elevation: 2,
+                    shadowColor: Colors.black26,
+                    shape: const CircleBorder(),
+                    color: Colors.white,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _scrollToLatestMessages,
+                      child: Center(
+                        child: Icon(
+                          Icons.expand_more,
+                          color: AppColors.grey600,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -794,10 +848,46 @@ class _VoceChatPageState extends State<VoceChatPage>
           curve: Curves.easeInOut,
         );
       }
+      _showJumpToLatest.value = false;
     });
   }
 
+  /// User tapped “latest messages” — smooth scroll to bottom ([reverse]: offset 0).
+  void _scrollToLatestMessages() {
+    if (_scrollController.hasClients) {
+      _scrollController
+          .animateTo(
+        0,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      )
+          .then((_) {
+        if (mounted) {
+          _updateJumpToLatestVisibility();
+          _recomputeVideoPreviewCandidate();
+        }
+      });
+    } else {
+      _showJumpToLatest.value = false;
+    }
+  }
+
+  void _updateJumpToLatestVisibility() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    final p = _scrollController.position;
+    const threshold = 56.0;
+    final away = p.pixels > threshold;
+    final canScroll = p.maxScrollExtent > 8.0;
+    final show = away && canScroll;
+    if (_showJumpToLatest.value != show) {
+      _showJumpToLatest.value = show;
+    }
+  }
+
   void _onScrollChanged() {
+    _updateJumpToLatestVisibility();
     _recomputeVideoPreviewCandidate();
   }
 

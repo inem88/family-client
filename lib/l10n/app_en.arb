@@ -66,6 +66,7 @@
     "chatMessageSearchHint": "Search messages",
     "chatMessageSearchEmpty": "No messages found",
     "chatMessageSearchJumpFailed": "Could not open this message. Try loading more history.",
+    "chatJumpToLatest": "Latest messages",
 
     "settingsPageTitle": "Settings",
     "settingsPageEdit": "Edit",

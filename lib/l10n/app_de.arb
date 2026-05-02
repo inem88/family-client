@@ -66,6 +66,7 @@
     "chatMessageSearchHint": "Nachrichten durchsuchen",
     "chatMessageSearchEmpty": "Keine Nachrichten gefunden",
     "chatMessageSearchJumpFailed": "Nachricht konnte nicht geöffnet werden. Mehr Verlauf laden.",
+    "chatJumpToLatest": "Neueste Nachrichten",
 
     "settingsPageTitle": "Einstellungen",
     "settingsPageEdit": "Edit",

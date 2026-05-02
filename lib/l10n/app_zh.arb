@@ -66,6 +66,7 @@
     "chatMessageSearchHint": "搜索消息",
     "chatMessageSearchEmpty": "未找到消息",
     "chatMessageSearchJumpFailed": "无法定位该消息，请尝试向上滑动加载更多记录。",
+    "chatJumpToLatest": "回到最新",
 
     "settingsPageTitle": "设置",
     "settingsPageEdit": "编辑",

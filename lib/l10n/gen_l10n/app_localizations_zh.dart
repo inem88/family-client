@@ -180,6 +180,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '无法定位该消息，请尝试向上滑动加载更多记录。';
 
   @override
+  String get chatJumpToLatest => '回到最新';
+
+  @override
   String get settingsPageTitle => '设置';
 
   @override
