@@ -29,6 +29,7 @@ import 'package:vocechat_client/ui/app_colors.dart';
 import 'package:vocechat_client/ui/app_icons_icons.dart';
 import 'package:vocechat_client/ui/app_text_styles.dart';
 import 'package:vocechat_client/ui/chats/chat/chat_bar.dart';
+import 'package:vocechat_client/ui/chats/chat/chat_message_search_sheet.dart';
 import 'package:vocechat_client/ui/chats/chat/input_field/app_mentions.dart';
 import 'package:vocechat_client/ui/chats/chat/input_field/chat_textfield.dart';
 import 'package:vocechat_client/ui/chats/chat/msg_actions/msg_action_sheet.dart';
@@ -112,6 +113,9 @@ class _VoceChatPageState extends State<VoceChatPage>
   final ChatVideoPreviewCoordinator _videoPreviewCoordinator =
       ChatVideoPreviewCoordinator();
 
+  /// Scroll targets for jumping to a message after search.
+  final Map<int, GlobalKey> _msgAnchorKeys = {};
+
   /// The animation controller for the message tile.
   late final AnimationController _aniController;
 
@@ -183,6 +187,7 @@ class _VoceChatPageState extends State<VoceChatPage>
         onPop: () {
           Navigator.of(context).pop();
         },
+        onSearchPressed: () => _showMessageSearch(context),
       ),
       body: GestureDetector(
         onTap: () {
@@ -894,7 +899,9 @@ class _VoceChatPageState extends State<VoceChatPage>
                     },
             );
 
-            return GestureDetector(
+            return KeyedSubtree(
+              key: _anchorKeyForMid(tileData.chatMsgMNotifier.value.mid),
+              child: GestureDetector(
                 key: ObjectKey(tileData),
                 onLongPress: () {
                   showModalBottomSheet(
@@ -928,7 +935,9 @@ class _VoceChatPageState extends State<VoceChatPage>
                     },
                   );
                 },
-                child: msgTile);
+                child: msgTile,
+              ),
+            );
             },
           ),
         ),
@@ -1047,5 +1056,83 @@ class _VoceChatPageState extends State<VoceChatPage>
   void setReactionData(MsgTileData? tileData, ReactionType reactionType) {
     _reactionDataNotifier.value =
         ChatFieldReactionData(reactionType: reactionType, tileData: tileData);
+  }
+
+  GlobalKey _anchorKeyForMid(int mid) =>
+      _msgAnchorKeys.putIfAbsent(mid, () => GlobalKey());
+
+  Future<void> _showMessageSearch(BuildContext context) async {
+    final int? gid =
+        widget.controller.isChannel ? widget.groupInfoNotifier?.value.gid : null;
+    final int? dmUid =
+        widget.controller.isUser ? widget.userInfoNotifier?.value.uid : null;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      builder: (sheetContext) => ChatMessageSearchSheet(
+        gid: gid,
+        dmUid: dmUid,
+        onPickMid: (mid) {
+          Navigator.pop(sheetContext);
+          _jumpToMessage(mid);
+        },
+      ),
+    );
+  }
+
+  Future<void> _jumpToMessage(int mid) async {
+    showBusyDialog();
+    final ok = await widget.controller.ensureMidLoaded(mid);
+    dismissBusyDialog();
+    if (!mounted) {
+      return;
+    }
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.chatMessageSearchJumpFailed),
+        ),
+      );
+      return;
+    }
+
+    void scheduleEnsureVisible(int attempt) {
+      if (!mounted) {
+        return;
+      }
+      if (attempt > 24) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                AppLocalizations.of(context)!.chatMessageSearchJumpFailed),
+          ),
+        );
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final ctx = _msgAnchorKeys[mid]?.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.35,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeInOut,
+          );
+          _recomputeVideoPreviewCandidate();
+        } else {
+          scheduleEnsureVisible(attempt + 1);
+        }
+      });
+    }
+
+    scheduleEnsureVisible(0);
   }
 }

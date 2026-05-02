@@ -121,6 +121,12 @@ const useCircleAvatar = true;
 const String kPrefsPermissionsOnboardingDone =
     'permissions_onboarding_done_v1';
 
+/// Autoplay inline video bubbles in chat (and when opening from bubble).
+const String kPrefChatVideoAutoplay = 'pref_chat_video_autoplay_v1';
+
+/// Periodic background check for app updates.
+const String kPrefBackgroundUpdateCheck = 'pref_background_update_check_v1';
+
 /// `{ "version", "version_code"?, "url"?, "urls"?: { "arm64-v8a": "..." } }`
 const String kAndroidUpdateManifestUrl =
     'https://messenger.bewised.ru/update-service/app.json';

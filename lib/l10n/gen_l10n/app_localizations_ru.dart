@@ -183,6 +183,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatTextFieldHint => 'Сообщение';
 
   @override
+  String get chatMessageSearchHint => 'Поиск сообщений';
+
+  @override
+  String get chatMessageSearchEmpty => 'Сообщений не найдено';
+
+  @override
+  String get chatMessageSearchJumpFailed =>
+      'Не удалось открыть сообщение. Загрузите историю ещё раз.';
+
+  @override
   String get settingsPageTitle => 'Настройки';
 
   @override
@@ -207,6 +217,26 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsPageConfigFooter =>
       'Для настройки SMTP, методов входа и сторонних приложений используйте веб-клиент.';
+
+  @override
+  String get settingsPageAppBehavior => 'Общие';
+
+  @override
+  String get settingsPageChatVideoAutoplay => 'Автовоспроизведение';
+
+  @override
+  String get settingsPageChatVideoAutoplayFooter =>
+      'Превью в чате, пока сообщение на экране. Выключено — только картинка, пока не откроете видео.';
+
+  @override
+  String get settingsPageBackgroundUpdateCheck => 'Проверка обновлений';
+
+  @override
+  String get settingsPageBackgroundUpdateCheckFooter =>
+      'Ищет новые версии в фоне. Вручную — в разделе «О приложении».';
+
+  @override
+  String get settingsPageClearData => 'Очистить локальные данные';
 
   @override
   String get addContact => 'Добавить контакт';

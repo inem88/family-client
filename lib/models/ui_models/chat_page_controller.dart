@@ -506,6 +506,28 @@ class ChatPageController {
       tileData.selected.value = false;
     }
   }
+
+  /// Load older history until [mid] exists in [tileDataList] or there is no more data.
+  Future<bool> ensureMidLoaded(int mid, {int maxLoads = 60}) async {
+    for (var attempt = 0; attempt < maxLoads; attempt++) {
+      if (tileDataList
+          .any((t) => t.chatMsgMNotifier.value.mid == mid)) {
+        return true;
+      }
+      if (await reachesEnd) {
+        return tileDataList
+            .any((t) => t.chatMsgMNotifier.value.mid == mid);
+      }
+      while (isLoadingHistory.value) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+      await loadHistory();
+      while (isLoadingHistory.value) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+      }
+    }
+    return tileDataList.any((t) => t.chatMsgMNotifier.value.mid == mid);
+  }
 }
 
 typedef RemovedItemBuilder<T> = Widget Function(

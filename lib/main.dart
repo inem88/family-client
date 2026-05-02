@@ -22,7 +22,7 @@ import 'package:vocechat_client/dao/org_dao/status.dart';
 import 'package:vocechat_client/dao/org_dao/userdb.dart';
 import 'package:vocechat_client/event_bus_objects/push_to_chat_event.dart';
 import 'package:vocechat_client/firebase_options.dart';
-import 'package:vocechat_client/globals.dart';
+import 'package:vocechat_client/globals.dart' as globals;
 import 'package:vocechat_client/services/auth_service.dart';
 import 'package:vocechat_client/services/db.dart';
 import 'package:vocechat_client/services/persistent_connection/web_socket.dart';
@@ -176,7 +176,8 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
     _handleInitialNotification();
     _setupForegroundNotification();
     _initShareIntentHandler();
-    _schedulePeriodicUpdateChecks();
+    globals.backgroundUpdateCheck.addListener(_onBackgroundUpdateCheckChanged);
+    _loadClientPrefsAndApplyUpdateSchedule();
   }
 
   @override
@@ -185,12 +186,32 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
     _connectivitySubscription.cancel();
     _shareMediaSubscription?.cancel();
     _periodicUpdateCheckTimer?.cancel();
+    globals.backgroundUpdateCheck
+        .removeListener(_onBackgroundUpdateCheckChanged);
 
     super.dispose();
   }
 
-  void _schedulePeriodicUpdateChecks() {
+  void _onBackgroundUpdateCheckChanged() {
+    _applyUpdateCheckSchedule();
+  }
+
+  Future<void> _loadClientPrefsAndApplyUpdateSchedule() async {
+    final p = await SharedPreferences.getInstance();
+    globals.chatVideoAutoplay.value =
+        p.getBool(kPrefChatVideoAutoplay) ?? true;
+    globals.backgroundUpdateCheck.value =
+        p.getBool(kPrefBackgroundUpdateCheck) ?? true;
+    if (mounted) {
+      _applyUpdateCheckSchedule();
+    }
+  }
+
+  void _applyUpdateCheckSchedule() {
     _periodicUpdateCheckTimer?.cancel();
+    if (!globals.backgroundUpdateCheck.value) {
+      return;
+    }
     _periodicUpdateCheckTimer = Timer.periodic(
       const Duration(minutes: 15),
       (_) => _runBackgroundUpdateCheck(),
@@ -411,14 +432,14 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
           await App.app.changeUser(userDb).then((_) {
             // TODO: change to: waiting for sse ready.
             Future.delayed(Duration(milliseconds: 1000)).then((value) {
-              eventBus.fire(PushToChatEvent(uid: uid, gid: gid));
+              globals.eventBus.fire(PushToChatEvent(uid: uid, gid: gid));
             });
           });
           return;
         }
       }
     } else {
-      eventBus.fire(PushToChatEvent(uid: uid, gid: gid));
+      globals.eventBus.fire(PushToChatEvent(uid: uid, gid: gid));
     }
   }
 

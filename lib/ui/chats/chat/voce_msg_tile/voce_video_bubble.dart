@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:vocechat_client/app.dart';
+import 'package:vocechat_client/globals.dart' as globals;
 import 'package:vocechat_client/dao/init_dao/chat_msg.dart';
 import 'package:vocechat_client/services/file_handler.dart';
 import 'package:vocechat_client/services/file_handler/video_thumb_handler.dart';
@@ -43,12 +44,14 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble>
     _fetchThumb();
     widget.previewCoordinator?.registerTarget(this);
     widget.previewCoordinator?.activeLocalMid.addListener(_onActiveChanged);
+    globals.chatVideoAutoplay.addListener(_onChatVideoAutoplayChanged);
     _onActiveChanged();
   }
 
   @override
   void dispose() {
     widget.previewCoordinator?.activeLocalMid.removeListener(_onActiveChanged);
+    globals.chatVideoAutoplay.removeListener(_onChatVideoAutoplayChanged);
     widget.previewCoordinator?.unregisterTarget(this);
     _previewController?.dispose();
     status.dispose();
@@ -210,7 +213,27 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble>
     }
   }
 
+  void _onChatVideoAutoplayChanged() {
+    if (!globals.chatVideoAutoplay.value) {
+      _disposeInlinePreview();
+    }
+  }
+
+  Future<void> _disposeInlinePreview() async {
+    await _previewController?.pause();
+    await _previewController?.dispose();
+    _previewController = null;
+    _isPreviewReady = false;
+    _isPreviewLoading = false;
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _startPreview() async {
+    if (!globals.chatVideoAutoplay.value) {
+      return;
+    }
     if (_isPreviewLoading) {
       return;
     }
@@ -262,10 +285,11 @@ class _VoceVideoBubbleState extends State<VoceVideoBubble>
 
     final VideoPlayerController videoPlayerController =
         VideoPlayerController.file(file);
+    final autoPlay = globals.chatVideoAutoplay.value;
     await videoPlayerController.initialize().then((value) {
       final ChewieController chewieController = ChewieController(
           videoPlayerController: videoPlayerController,
-          autoPlay: true,
+          autoPlay: autoPlay,
           looping: false);
 
       Navigator.of(context).push(MaterialPageRoute(

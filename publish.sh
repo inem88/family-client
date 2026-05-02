@@ -9,6 +9,7 @@
 #   PUBLIC_BASE_URL — базовый URL для ссылок в app.json (по умолчанию: …/update-service)
 #   DIST_DIR     — локальная папка с apk (по умолчанию: ./dist)
 #   PUBSPEC      — путь к pubspec для чтения version (по умолчанию: ./pubspec.yaml)
+#   PLAY_INTERNAL_UPLOAD=1 — после SSH загрузить тот же билд в Google Play Internal (нужны fastlane + GOOGLE_PLAY_JSON_KEY; см. scripts/upload_play_internal.sh)
 #
 # Пример:
 #   ./publish.sh
@@ -97,4 +98,16 @@ scp "$JSON_LOCAL" "$SSH_TARGET:$REMOTE_DIR/app.json" >>"$LOG_FILE" 2>&1
 
 echo "[3/3] Published version ${VERSION_NAME}+${VERSION_CODE}" | tee -a "$LOG_FILE"
 cat "$JSON_LOCAL" | tee -a "$LOG_FILE"
+
+if [[ "${PLAY_INTERNAL_UPLOAD:-0}" == "1" ]]; then
+  echo "[4/4] PLAY_INTERNAL_UPLOAD=1 → Google Play Internal (optional)" | tee -a "$LOG_FILE"
+  if [[ -z "${GOOGLE_PLAY_JSON_KEY:-}" ]]; then
+    echo "warning: GOOGLE_PLAY_JSON_KEY not set; skip Play upload. See scripts/upload_play_internal.sh" | tee -a "$LOG_FILE"
+  else
+    bash "$SCRIPT_DIR/scripts/upload_play_internal.sh" >>"$LOG_FILE" 2>&1 || {
+      echo "warning: Play upload failed (see log). SSH publish already completed." | tee -a "$LOG_FILE"
+    }
+  fi
+fi
+
 echo "Log: $LOG_FILE"

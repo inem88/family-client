@@ -954,6 +954,67 @@ class ChatMsgDao extends Dao<ChatMsgM> {
         .paginateLast(pageMeta, order, where: where, whereArgs: whereArgs);
   }
 
+  /// Text / markdown message bodies only; matches [web MessageSearch] (local DB).
+  Future<List<ChatMsgM>> searchTextInChat({
+    int? gid,
+    int? dmUid,
+    required String query,
+    int limit = 50,
+    bool withReactions = true,
+  }) async {
+    final q = query.trim();
+    if (q.isEmpty) {
+      return [];
+    }
+    assert((gid == null) != (dmUid == null));
+
+    // Strip LIKE wildcards so user query cannot broaden matches.
+    final sanitized =
+        q.replaceAll('%', '').replaceAll('_', '').trim().toLowerCase();
+    if (sanitized.isEmpty) {
+      return [];
+    }
+    final pattern = '%$sanitized%';
+
+    final chatWhere =
+        gid != null ? '${ChatMsgM.F_gid} = ?' : '${ChatMsgM.F_dmUid} = ?';
+    final chatArg = gid ?? dmUid!;
+
+    final sql = '''
+SELECT * FROM ${ChatMsgM.F_tableName}
+WHERE $chatWhere
+  AND ${ChatMsgM.F_status} = ?
+  AND json_extract(${ChatMsgM.F_detail}, '\$.type') IN ('normal', 'reply')
+  AND json_extract(${ChatMsgM.F_detail}, '\$.content_type') IN ('$typeText', '$typeMarkdown')
+  AND lower(json_extract(${ChatMsgM.F_detail}, '\$.content')) LIKE ?
+ORDER BY ${ChatMsgM.F_mid} DESC
+LIMIT $limit
+''';
+
+    final records = await db.rawQuery(sql, [
+      chatArg,
+      MsgStatus.success.name,
+      pattern,
+    ]);
+
+    if (records.isEmpty) {
+      return [];
+    }
+
+    final out = <ChatMsgM>[];
+    for (final row in records) {
+      final m = ChatMsgM.fromMap(row);
+      if (await m.expiredOrNeedsDeleting) {
+        continue;
+      }
+      if (withReactions) {
+        m.reactionData = await ReactionDao().getReactions(m.mid);
+      }
+      out.add(m);
+    }
+    return out;
+  }
+
   Future<PageData<ChatMsgM>> paginateLastByGid(
       PageMeta pageMeta, String orderBy, int gid,
       {bool withReactions = false}) async {

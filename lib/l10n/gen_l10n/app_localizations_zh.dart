@@ -170,6 +170,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatTextFieldHint => '发消息';
 
   @override
+  String get chatMessageSearchHint => '搜索消息';
+
+  @override
+  String get chatMessageSearchEmpty => '未找到消息';
+
+  @override
+  String get chatMessageSearchJumpFailed =>
+      '无法定位该消息，请尝试向上滑动加载更多记录。';
+
+  @override
   String get settingsPageTitle => '设置';
 
   @override
@@ -192,6 +202,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPageConfigFooter => '请使用网页端来设置 SMTP、登录方式及第三方App接入。';
+
+  @override
+  String get settingsPageAppBehavior => '通用';
+
+  @override
+  String get settingsPageChatVideoAutoplay => '视频自动播放';
+
+  @override
+  String get settingsPageChatVideoAutoplayFooter =>
+      '可见时在聊天中预览。关闭则仅显示缩略图，点开后再播放。';
+
+  @override
+  String get settingsPageBackgroundUpdateCheck => '检查更新';
+
+  @override
+  String get settingsPageBackgroundUpdateCheckFooter =>
+      '在后台查找新版本。仍可在「关于」中手动检查。';
+
+  @override
+  String get settingsPageClearData => '清空本地数据';
 
   @override
   String get addContact => '添加联系人';
@@ -378,7 +408,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAttachPictureOrFile => '图片 / 文件';
 
   @override
-  String get photo => 'Photo';
+  String get photo => '照片';
 
   @override
   String get imageBeDeletedDes => '图片可能已被删除。';

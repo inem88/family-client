@@ -63,6 +63,9 @@
     "contactDetailPageRemove" : "从服务器移除用户",
 
     "chatTextFieldHint": "发消息",
+    "chatMessageSearchHint": "搜索消息",
+    "chatMessageSearchEmpty": "未找到消息",
+    "chatMessageSearchJumpFailed": "无法定位该消息，请尝试向上滑动加载更多记录。",
 
     "settingsPageTitle": "设置",
     "settingsPageEdit": "编辑",
@@ -72,6 +75,11 @@
     "settingsPageConfig": "配置",
     "settingsPageConfigFirebase": "Firebase",
     "settingsPageConfigFooter": "请使用网页端来设置 SMTP、登录方式及第三方App接入。",
+    "settingsPageAppBehavior": "通用",
+    "settingsPageChatVideoAutoplay": "视频自动播放",
+    "settingsPageChatVideoAutoplayFooter": "可见时在聊天中预览。关闭则仅显示缩略图，点开后再播放。",
+    "settingsPageBackgroundUpdateCheck": "检查更新",
+    "settingsPageBackgroundUpdateCheckFooter": "在后台查找新版本。仍可在「关于」中手动检查。",
     
     "settingsPageClearData": "清空本地数据",
     
@@ -141,7 +149,8 @@
     "holdAndSpeak":"按住说话",
     "hour":"小时",
     "hours":"小时",
-    
+    "photo":"照片",
+
     "idNumber":"ID号",
     "image":"图片",
     "chatAttachPictureOrFile":"图片 / 文件",

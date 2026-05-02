@@ -414,6 +414,24 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get chatTextFieldHint;
 
+  /// No description provided for @chatMessageSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search messages'**
+  String get chatMessageSearchHint;
+
+  /// No description provided for @chatMessageSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages found'**
+  String get chatMessageSearchEmpty;
+
+  /// No description provided for @chatMessageSearchJumpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this message. Try loading more history.'**
+  String get chatMessageSearchJumpFailed;
+
   /// No description provided for @settingsPageTitle.
   ///
   /// In en, this message translates to:
@@ -461,6 +479,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please use web client for SMTP, Login Methods and Third-party App Settings.'**
   String get settingsPageConfigFooter;
+
+  /// No description provided for @settingsPageAppBehavior.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsPageAppBehavior;
+
+  /// No description provided for @settingsPageChatVideoAutoplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Video autoplay'**
+  String get settingsPageChatVideoAutoplay;
+
+  /// No description provided for @settingsPageChatVideoAutoplayFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview in chat while visible. Off: thumbnail until you open the video.'**
+  String get settingsPageChatVideoAutoplayFooter;
+
+  /// No description provided for @settingsPageBackgroundUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Update checks'**
+  String get settingsPageBackgroundUpdateCheck;
+
+  /// No description provided for @settingsPageBackgroundUpdateCheckFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks for new versions in the background. You can still check in About.'**
+  String get settingsPageBackgroundUpdateCheckFooter;
+
+  /// No description provided for @settingsPageClearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local data'**
+  String get settingsPageClearData;
 
   /// No description provided for @addContact.
   ///

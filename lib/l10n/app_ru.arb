@@ -63,6 +63,9 @@
     "contactDetailPageRemove" : "Удалить с сервера",
 
     "chatTextFieldHint": "Сообщение",
+    "chatMessageSearchHint": "Поиск сообщений",
+    "chatMessageSearchEmpty": "Сообщений не найдено",
+    "chatMessageSearchJumpFailed": "Не удалось открыть сообщение. Загрузите историю ещё раз.",
 
     "settingsPageTitle": "Настройки",
     "settingsPageEdit": "Изменить",
@@ -72,6 +75,12 @@
     "settingsPageConfig": "Конфигурация",
     "settingsPageConfigFirebase": "Firebase",
     "settingsPageConfigFooter": "Для настройки SMTP, методов входа и сторонних приложений используйте веб-клиент.",
+    "settingsPageAppBehavior": "Общие",
+    "settingsPageChatVideoAutoplay": "Автовоспроизведение",
+    "settingsPageChatVideoAutoplayFooter": "Превью в чате, пока сообщение на экране. Выключено — только картинка, пока не откроете видео.",
+    "settingsPageBackgroundUpdateCheck": "Проверка обновлений",
+    "settingsPageBackgroundUpdateCheckFooter": "Ищет новые версии в фоне. Вручную — в разделе «О приложении».",
+    "settingsPageClearData": "Очистить локальные данные",
 
     "addContact":"Добавить контакт",
     "addContacts":"Добавить контакты",

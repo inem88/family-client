@@ -22,3 +22,7 @@ bool enablePublicChannels = true;
 final ValueNotifier<UserSettings> userSettings = ValueNotifier(UserSettings());
 
 EventBus eventBus = EventBus();
+
+/// Client-only preferences; kept in sync with [SharedPreferences] in [main] and Settings.
+final ValueNotifier<bool> chatVideoAutoplay = ValueNotifier(true);
+final ValueNotifier<bool> backgroundUpdateCheck = ValueNotifier(true);

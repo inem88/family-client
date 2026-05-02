@@ -63,6 +63,9 @@
     "contactDetailPageRemove" : "Remove from server",
 
     "chatTextFieldHint": "Nachricht",
+    "chatMessageSearchHint": "Nachrichten durchsuchen",
+    "chatMessageSearchEmpty": "Keine Nachrichten gefunden",
+    "chatMessageSearchJumpFailed": "Nachricht konnte nicht geöffnet werden. Mehr Verlauf laden.",
 
     "settingsPageTitle": "Einstellungen",
     "settingsPageEdit": "Edit",
@@ -72,6 +75,12 @@
     "settingsPageConfig": "Configuration",
     "settingsPageConfigFirebase": "Firebase",
     "settingsPageConfigFooter": "Please use web client for SMTP, Login Methods and Third-party App Settings.",
+    "settingsPageAppBehavior": "Allgemein",
+    "settingsPageChatVideoAutoplay": "Video-Autoplay",
+    "settingsPageChatVideoAutoplayFooter": "Vorschau im Chat, solange sichtbar. Aus: nur Vorschaubild, bis Sie das Video öffnen.",
+    "settingsPageBackgroundUpdateCheck": "Update-Prüfung",
+    "settingsPageBackgroundUpdateCheckFooter": "Sucht im Hintergrund nach neuen Versionen. Manuell geht weiter unter «Info».",
+    "settingsPageClearData": "Lokale Daten löschen",
 
     "addContact":"Add Contact",
     "addContacts":"Add Contacts",

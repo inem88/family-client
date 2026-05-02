@@ -178,6 +178,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatTextFieldHint => 'Message';
 
   @override
+  String get chatMessageSearchHint => 'Search messages';
+
+  @override
+  String get chatMessageSearchEmpty => 'No messages found';
+
+  @override
+  String get chatMessageSearchJumpFailed =>
+      'Could not open this message. Try loading more history.';
+
+  @override
   String get settingsPageTitle => 'Settings';
 
   @override
@@ -202,6 +212,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPageConfigFooter =>
       'Please use web client for SMTP, Login Methods and Third-party App Settings.';
+
+  @override
+  String get settingsPageAppBehavior => 'General';
+
+  @override
+  String get settingsPageChatVideoAutoplay => 'Video autoplay';
+
+  @override
+  String get settingsPageChatVideoAutoplayFooter =>
+      'Preview in chat while visible. Off: thumbnail until you open the video.';
+
+  @override
+  String get settingsPageBackgroundUpdateCheck => 'Update checks';
+
+  @override
+  String get settingsPageBackgroundUpdateCheckFooter =>
+      'Looks for new versions in the background. You can still check in About.';
+
+  @override
+  String get settingsPageClearData => 'Clear local data';
 
   @override
   String get addContact => 'Add Contact';

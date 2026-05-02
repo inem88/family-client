@@ -5,7 +5,9 @@ import 'package:vocechat_client/api/lib/user_api.dart';
 import 'package:vocechat_client/app.dart';
 import 'package:vocechat_client/dao/init_dao/user_info.dart';
 import 'package:vocechat_client/event_bus_objects/user_change_event.dart';
+import 'package:vocechat_client/app_consts.dart';
 import 'package:vocechat_client/globals.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vocechat_client/services/voce_chat_service.dart';
 import 'package:vocechat_client/shared_funcs.dart';
 import 'package:vocechat_client/ui/app_alert_dialog.dart';
@@ -69,6 +71,7 @@ class _SettingPageState extends State<SettingPage> {
                   _buildUserInfo(),
                   _buildServer(context),
                   _buildLanguage(context),
+                  _buildAppBehavior(context),
                   _buildAbout(),
                   // if (App.app.userDb?.userInfo.isAdmin ?? false)
                   //   _buildConfigs(context),
@@ -217,6 +220,61 @@ class _SettingPageState extends State<SettingPage> {
             })));
           },
           title: AppLocalizations.of(context)!.language),
+    );
+  }
+
+  Widget _buildAppBehavior(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ValueListenableBuilder<bool>(
+            valueListenable: chatVideoAutoplay,
+            builder: (context, enabled, _) {
+              return BannerTile(
+                enableTap: false,
+                onTap: () {},
+                header: l10n.settingsPageAppBehavior,
+                footer: l10n.settingsPageChatVideoAutoplayFooter,
+                title: l10n.settingsPageChatVideoAutoplay,
+                keepTrailingArrow: false,
+                trailing: CupertinoSwitch(
+                  value: enabled,
+                  activeColor: AppColors.primary400,
+                  onChanged: (value) async {
+                    chatVideoAutoplay.value = value;
+                    final p = await SharedPreferences.getInstance();
+                    await p.setBool(kPrefChatVideoAutoplay, value);
+                  },
+                ),
+              );
+            },
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: backgroundUpdateCheck,
+            builder: (context, enabled, _) {
+              return BannerTile(
+                enableTap: false,
+                onTap: () {},
+                footer: l10n.settingsPageBackgroundUpdateCheckFooter,
+                title: l10n.settingsPageBackgroundUpdateCheck,
+                keepTrailingArrow: false,
+                trailing: CupertinoSwitch(
+                  value: enabled,
+                  activeColor: AppColors.primary400,
+                  onChanged: (value) async {
+                    backgroundUpdateCheck.value = value;
+                    final p = await SharedPreferences.getInstance();
+                    await p.setBool(kPrefBackgroundUpdateCheck, value);
+                  },
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 

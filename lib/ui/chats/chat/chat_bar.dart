@@ -19,6 +19,9 @@ class ChatBar extends StatefulWidget implements PreferredSizeWidget {
 
   final VoidCallback onPop;
 
+  /// Opens in-chat message search (optional).
+  final VoidCallback? onSearchPressed;
+
   late final bool _isGroup;
 
   ChatBar(
@@ -26,7 +29,8 @@ class ChatBar extends StatefulWidget implements PreferredSizeWidget {
       required this.onPop,
       this.groupInfoNotifier,
       required this.unreadCount,
-      this.userInfoNotifier})
+      this.userInfoNotifier,
+      this.onSearchPressed})
       : super(key: key) {
     assert((groupInfoNotifier == null) ^ (userInfoNotifier == null));
     if (groupInfoNotifier != null) {
@@ -199,6 +203,11 @@ class _ChatBarState extends State<ChatBar> {
 
   List<Widget> _buildChannelActions(BuildContext context) {
     return [
+      if (widget.onSearchPressed != null)
+        CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: widget.onSearchPressed,
+            child: Icon(Icons.search, size: 20, color: AppColors.grey500)),
       // Builder(builder: (context) {
       //   return CupertinoButton(
       //       padding: EdgeInsets.zero,
@@ -222,6 +231,11 @@ class _ChatBarState extends State<ChatBar> {
 
   List<Widget> _buildDmActions(BuildContext context) {
     return [
+      if (widget.onSearchPressed != null)
+        CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: widget.onSearchPressed,
+            child: Icon(Icons.search, size: 20, color: AppColors.grey500)),
       CupertinoButton(
           onPressed: () async {
             Navigator.push(
