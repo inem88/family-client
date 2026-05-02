@@ -51,7 +51,7 @@ class VoceWebSocket extends PersistentConnection {
       channel?.stream.listen(
         (event) {
           App.app.statusService?.fireSseLoading(PersConnStatus.successful);
-          App.logger.info(event);
+          App.logger.fine(event);
 
           isConnected = true;
           isConnecting = false;

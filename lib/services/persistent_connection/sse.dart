@@ -52,7 +52,7 @@ class VoceSse extends PersistentConnection {
     try {
       eventSource.onMessage.listen((event) {
         App.app.statusService?.fireSseLoading(PersConnStatus.successful);
-        App.logger.info(event.data);
+        App.logger.fine(event.data);
 
         isConnecting = false;
         isConnected = true;

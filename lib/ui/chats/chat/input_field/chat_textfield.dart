@@ -70,6 +70,9 @@ class _ChatTextFieldState extends State<ChatTextField> {
       ValueNotifier(VoiceButtonType.normal);
   ValueNotifier<bool> hasText = ValueNotifier(false);
 
+  /// Панель эмодзи под строкой ввода (не перекрывает набранный текст).
+  bool _emojiPickerVisible = false;
+
   late final ValueNotifier<InputBarInfo> inputBarInfoNotifier;
 
   Set markupSet = {};
@@ -87,7 +90,14 @@ class _ChatTextFieldState extends State<ChatTextField> {
     widget.groupInfoMNotifier?.addListener(onGroupInfoMChange);
     widget.userInfoMNotifier?.addListener(onUserInfoMChange);
     widget.reactionDataNotifier.addListener(onReactionDataChange);
+    widget.focusNode.addListener(_onInputFocusChange);
     _refreshMemberListIfNeeded();
+  }
+
+  void _onInputFocusChange() {
+    if (widget.focusNode.hasFocus && _emojiPickerVisible) {
+      setState(() => _emojiPickerVisible = false);
+    }
   }
 
   @override
@@ -102,6 +112,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
     widget.groupInfoMNotifier?.removeListener(onGroupInfoMChange);
     widget.userInfoMNotifier?.removeListener(onUserInfoMChange);
     widget.reactionDataNotifier.removeListener(onReactionDataChange);
+    widget.focusNode.removeListener(_onInputFocusChange);
 
     markupSet = {};
   }
@@ -127,36 +138,18 @@ class _ChatTextFieldState extends State<ChatTextField> {
     );
   }
 
-  void _openEmojiPicker() {
+  void _toggleEmojiPicker() {
     if (widget.mentionsKey.currentState?.controller == null) return;
 
-    FocusScope.of(context).unfocus();
-
-    final locale = Localizations.localeOf(context);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return SafeArea(
-          child: SizedBox(
-            height: 360,
-            child: EmojiPicker(
-              onEmojiSelected: (_, emoji) {
-                _insertEmojiAtSelection(emoji.emoji);
-              },
-              config: Config(
-                height: 320,
-                locale: locale,
-              ),
-            ),
-          ),
-        );
-      },
-    ).whenComplete(() {
-      if (mounted) {
-        widget.focusNode.requestFocus();
-      }
+    setState(() {
+      _emojiPickerVisible = !_emojiPickerVisible;
     });
+
+    if (_emojiPickerVisible) {
+      FocusScope.of(context).unfocus();
+    } else {
+      widget.focusNode.requestFocus();
+    }
   }
 
   @override
@@ -180,7 +173,34 @@ class _ChatTextFieldState extends State<ChatTextField> {
             ),
           ),
         ),
+        if (_emojiPickerVisible) _buildEmojiPickerPanel(context),
       ],
+    );
+  }
+
+  Widget _buildEmojiPickerPanel(BuildContext context) {
+    final locale = Localizations.localeOf(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+      child: Material(
+        color: widget._bgColor,
+        elevation: 2,
+        shadowColor: Colors.black26,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: 288,
+          child: EmojiPicker(
+            onEmojiSelected: (_, emoji) {
+              _insertEmojiAtSelection(emoji.emoji);
+            },
+            config: Config(
+              height: 256,
+              locale: locale,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -258,7 +278,7 @@ class _ChatTextFieldState extends State<ChatTextField> {
                                   height: widget._height,
                                   child: CupertinoButton(
                                       padding: EdgeInsets.zero,
-                                      onPressed: _openEmojiPicker,
+                                      onPressed: _toggleEmojiPicker,
                                       child: Icon(Icons.emoji_emotions_outlined,
                                           color: AppColors.grey800)),
                                 ),

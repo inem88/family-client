@@ -65,8 +65,6 @@ typedef ChatServerAware = Future<void> Function(ChatServerM chatServerM);
 
 class VoceChatService {
   VoceChatService() {
-    setReadIndexTimer();
-
     eventQueue = EventQueue(
         closure: handleEventStream,
         afterTaskCheck: () async {
@@ -78,11 +76,13 @@ class VoceChatService {
   void dispose() {
     mainTaskQueue.cancel();
     eventQueue.clear();
-    readIndexTimer.cancel();
+    _cancelReadIndexTimer();
     pausePersistentConnection();
   }
 
   Future<void> pausePersistentConnection() async {
+    _flushPendingReadIndexesIfAny();
+    _cancelReadIndexTimer();
     // Make background behavior explicit: no long-lived socket while paused.
     await VoceSse().close();
     await VoceWebSocket().close();
@@ -100,7 +100,7 @@ class VoceChatService {
 
   late EventQueue eventQueue;
   late TaskQueue mainTaskQueue;
-  late Timer readIndexTimer;
+  Timer? _readIndexTimer;
 
   bool afterReady = false;
 
@@ -132,6 +132,7 @@ class VoceChatService {
     //   await _initSse();
     // }
     await _initSse();
+    _startReadIndexTimer();
   }
 
   Future<void> _initWebSocket() async {
@@ -185,37 +186,40 @@ class VoceChatService {
     }
   }
 
-  /// Update max mid that has been already read every 5 seconds.
-  void setReadIndexTimer() async {
-    readIndexTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
-      Map<String, List> readIndexMap = {};
+  void _cancelReadIndexTimer() {
+    _readIndexTimer?.cancel();
+    _readIndexTimer = null;
+  }
 
-      for (var key in readIndexUser.keys) {
-        final entry = {"uid": key, "mid": readIndexUser[key]!};
-        if (readIndexMap["users"] == null) {
-          readIndexMap["users"] = [entry];
-        } else {
-          readIndexMap["users"]?.add(entry);
-        }
-      }
+  void _flushPendingReadIndexesIfAny() {
+    final readIndexMap = <String, List<dynamic>>{};
 
-      for (var key in readIndexGroup.keys) {
-        final entry = {"gid": key, "mid": readIndexGroup[key]!};
-        if (readIndexMap["groups"] == null) {
-          readIndexMap["groups"] = [entry];
-        } else {
-          readIndexMap["groups"]?.add(entry);
-        }
-      }
+    for (final key in readIndexUser.keys) {
+      final entry = {"uid": key, "mid": readIndexUser[key]!};
+      readIndexMap.putIfAbsent("users", () => []).add(entry);
+    }
 
-      if (readIndexMap.isNotEmpty) {
-        App.logger.info(readIndexMap);
+    for (final key in readIndexGroup.keys) {
+      final entry = {"gid": key, "mid": readIndexGroup[key]!};
+      readIndexMap.putIfAbsent("groups", () => []).add(entry);
+    }
 
-        UserApi().updateReadIndex(json.encode(readIndexMap));
+    if (readIndexMap.isEmpty) return;
 
-        readIndexUser.clear();
-        readIndexGroup.clear();
-      }
+    App.logger.fine('readIndex flush: $readIndexMap');
+    UserApi().updateReadIndex(json.encode(readIndexMap));
+    readIndexUser.clear();
+    readIndexGroup.clear();
+  }
+
+  /// Batches read receipts to the server (like typical messengers). Previously
+  /// every 5s and kept running in background; now only while the live connection
+  /// is active (foreground), with a longer interval to reduce wakeups and HTTP.
+  void _startReadIndexTimer() {
+    _cancelReadIndexTimer();
+    _readIndexTimer =
+        Timer.periodic(const Duration(seconds: 25), (_) async {
+      _flushPendingReadIndexesIfAny();
     });
   }
 
