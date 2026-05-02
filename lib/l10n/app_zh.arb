@@ -4,6 +4,19 @@
     "serverPageHostServer": "服务器 URL",
     "serverPageHistory": "历史",
 
+    "permissionsOnboardingTitle": "应用权限",
+    "permissionsOnboardingSubtitle": "VoceChat 需要以下权限以发送消息、媒体和提醒。您可以随时在系统设置中更改。",
+    "permissionsOnboardingCameraTitle": "相机",
+    "permissionsOnboardingCameraBody": "拍摄照片和视频发送到聊天，以及扫描二维码加入和登录。",
+    "permissionsOnboardingMicTitle": "麦克风",
+    "permissionsOnboardingMicBody": "录制语音消息以及录像时采集声音。",
+    "permissionsOnboardingPhotosTitle": "照片与媒体库",
+    "permissionsOnboardingPhotosBody": "从相册选择图片、视频和文件发送到聊天。",
+    "permissionsOnboardingNotificationsTitle": "通知",
+    "permissionsOnboardingNotificationsBody": "在应用在后台时提醒您新消息和提及。",
+    "permissionsOnboardingGrantButton": "允许并继续",
+    "permissionsOnboardingSkipButton": "暂不授权并继续",
+
     "registerNamingPageWhatsYourName":"您的用户名",
     "registerNamingPageWhatsYourNameContent":"您希望别人怎样称呼您？此用户名只会对加入本服务器的用户可见。",
     "registerNamingPageInvalidNameFormat":"无效的用户名格式",
@@ -316,6 +329,7 @@
             "version": { "type": "String" }
         }
     },
+    "aboutPageSideloadInstallPermissionHint": "安装下载的 APK 需要允许「从此来源安装应用」。下载完成后系统会询问；若曾拒绝，请到 设置 → 应用 → VoceChat → 安装未知应用（名称因设备而异）中开启。",
     "aboutPageApkDownloading": "正在下载更新…",
     "aboutPageApkDownloadProgress": "正在下载更新… {percent}%",
     "@aboutPageApkDownloadProgress": {

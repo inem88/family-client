@@ -21,6 +21,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverPageHistory => 'History';
 
   @override
+  String get permissionsOnboardingTitle => 'App permissions';
+
+  @override
+  String get permissionsOnboardingSubtitle =>
+      'VoceChat needs the following to send messages, media, and alerts. You can change them anytime in system settings.';
+
+  @override
+  String get permissionsOnboardingCameraTitle => 'Camera';
+
+  @override
+  String get permissionsOnboardingCameraBody =>
+      'Take photos and videos for chats and scan QR codes for joining and login.';
+
+  @override
+  String get permissionsOnboardingMicTitle => 'Microphone';
+
+  @override
+  String get permissionsOnboardingMicBody =>
+      'Record voice messages and capture audio when recording video.';
+
+  @override
+  String get permissionsOnboardingPhotosTitle => 'Photos & library';
+
+  @override
+  String get permissionsOnboardingPhotosBody =>
+      'Pick images, videos, and files from your gallery to send in chats.';
+
+  @override
+  String get permissionsOnboardingNotificationsTitle => 'Notifications';
+
+  @override
+  String get permissionsOnboardingNotificationsBody =>
+      'Alert you about new messages and mentions when the app is in the background.';
+
+  @override
+  String get permissionsOnboardingGrantButton => 'Allow and continue';
+
+  @override
+  String get permissionsOnboardingSkipButton => 'Continue without granting';
+
+  @override
   String get registerNamingPageWhatsYourName => 'What\'s your name';
 
   @override
@@ -869,6 +910,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String aboutPageSideloadUpdateContent(String version) {
     return 'Version $version is available. Download the APK to install.';
   }
+
+  @override
+  String get aboutPageSideloadInstallPermissionHint =>
+      'Installing the update needs permission to install apps from this source. After the download, Android will ask you to allow it. If you refused before, turn it on in Settings → Apps → VoceChat → Install unknown apps (wording may vary by device).';
 
   @override
   String get aboutPageApkDownloading => 'Downloading update…';

@@ -132,7 +132,8 @@ class SettingsAboutPage extends StatelessWidget {
       case AppUpdateNetworkError():
         AppUpdatePresentation.showNetworkError(context);
       case AppUpdateSideloadAvailable(:final version, :final apkUrl):
-        AppUpdatePresentation.showSideloadUpdateDialog(context, version, apkUrl);
+        await AppUpdatePresentation.showSideloadUpdateDialog(
+            context, version, apkUrl);
       case AppUpdateStoreOrWebAvailable(:final latestVersion):
         AppUpdatePresentation.showStoreUpdateDialog(context, latestVersion);
     }

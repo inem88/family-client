@@ -21,6 +21,47 @@ class AppLocalizationsRu extends AppLocalizations {
   String get serverPageHistory => 'История';
 
   @override
+  String get permissionsOnboardingTitle => 'Разрешения приложения';
+
+  @override
+  String get permissionsOnboardingSubtitle =>
+      'Для отправки сообщений, медиа и уведомлений VoceChat запрашивает доступ ниже. Вы всегда можете изменить это в настройках системы.';
+
+  @override
+  String get permissionsOnboardingCameraTitle => 'Камера';
+
+  @override
+  String get permissionsOnboardingCameraBody =>
+      'Съёмка фото и видео для чатов и сканирование QR-кодов для входа и приглашений.';
+
+  @override
+  String get permissionsOnboardingMicTitle => 'Микрофон';
+
+  @override
+  String get permissionsOnboardingMicBody =>
+      'Голосовые сообщения и звук при записи видео.';
+
+  @override
+  String get permissionsOnboardingPhotosTitle => 'Фото и медиатека';
+
+  @override
+  String get permissionsOnboardingPhotosBody =>
+      'Выбор изображений, видео и файлов из галереи для отправки в чатах.';
+
+  @override
+  String get permissionsOnboardingNotificationsTitle => 'Уведомления';
+
+  @override
+  String get permissionsOnboardingNotificationsBody =>
+      'Показ новых сообщений и упоминаний, когда приложение в фоне.';
+
+  @override
+  String get permissionsOnboardingGrantButton => 'Разрешить и продолжить';
+
+  @override
+  String get permissionsOnboardingSkipButton => 'Продолжить без разрешений';
+
+  @override
   String get registerNamingPageWhatsYourName => 'Как вас зовут';
 
   @override
@@ -875,6 +916,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String aboutPageSideloadUpdateContent(String version) {
     return 'Доступна версия $version. Скачайте APK для установки.';
   }
+
+  @override
+  String get aboutPageSideloadInstallPermissionHint =>
+      'Для установки скачанного APK Android запрашивает разрешение устанавливать приложения из этого источника. После загрузки система покажет запрос; если вы отказывали раньше — включите в Настройки → Приложения → VoceChat → Установка неизвестных приложений (название может отличаться).';
 
   @override
   String get aboutPageApkDownloading => 'Загрузка обновления…';

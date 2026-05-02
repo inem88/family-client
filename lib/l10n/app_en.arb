@@ -3,6 +3,19 @@
     "serverPageWelcomeSecondLine":"VoceChat.",
     "serverPageHostServer": "Host Server URL",
     "serverPageHistory": "History",
+
+    "permissionsOnboardingTitle": "App permissions",
+    "permissionsOnboardingSubtitle": "VoceChat needs the following to send messages, media, and alerts. You can change them anytime in system settings.",
+    "permissionsOnboardingCameraTitle": "Camera",
+    "permissionsOnboardingCameraBody": "Take photos and videos for chats and scan QR codes for joining and login.",
+    "permissionsOnboardingMicTitle": "Microphone",
+    "permissionsOnboardingMicBody": "Record voice messages and capture audio when recording video.",
+    "permissionsOnboardingPhotosTitle": "Photos & library",
+    "permissionsOnboardingPhotosBody": "Pick images, videos, and files from your gallery to send in chats.",
+    "permissionsOnboardingNotificationsTitle": "Notifications",
+    "permissionsOnboardingNotificationsBody": "Alert you about new messages and mentions when the app is in the background.",
+    "permissionsOnboardingGrantButton": "Allow and continue",
+    "permissionsOnboardingSkipButton": "Continue without granting",
     
     "registerNamingPageWhatsYourName":"What's your name",
     "registerNamingPageWhatsYourNameContent":"Enter a name so people know how you'd like to be called. Your name will only be visible to others in spaces you joined.",
@@ -317,6 +330,7 @@
             "version": { "type": "String" }
         }
     },
+    "aboutPageSideloadInstallPermissionHint": "Installing the update needs permission to install apps from this source. After the download, Android will ask you to allow it. If you refused before, turn it on in Settings → Apps → VoceChat → Install unknown apps (wording may vary by device).",
     "aboutPageApkDownloading": "Downloading update…",
     "aboutPageApkDownloadProgress": "Downloading update… {percent}%",
     "@aboutPageApkDownloadProgress": {

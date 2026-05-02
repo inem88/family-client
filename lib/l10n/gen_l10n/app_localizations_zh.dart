@@ -21,6 +21,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverPageHistory => '历史';
 
   @override
+  String get permissionsOnboardingTitle => '应用权限';
+
+  @override
+  String get permissionsOnboardingSubtitle =>
+      'VoceChat 需要以下权限以发送消息、媒体和提醒。您可以随时在系统设置中更改。';
+
+  @override
+  String get permissionsOnboardingCameraTitle => '相机';
+
+  @override
+  String get permissionsOnboardingCameraBody => '拍摄照片和视频发送到聊天，以及扫描二维码加入和登录。';
+
+  @override
+  String get permissionsOnboardingMicTitle => '麦克风';
+
+  @override
+  String get permissionsOnboardingMicBody => '录制语音消息以及录像时采集声音。';
+
+  @override
+  String get permissionsOnboardingPhotosTitle => '照片与媒体库';
+
+  @override
+  String get permissionsOnboardingPhotosBody => '从相册选择图片、视频和文件发送到聊天。';
+
+  @override
+  String get permissionsOnboardingNotificationsTitle => '通知';
+
+  @override
+  String get permissionsOnboardingNotificationsBody => '在应用在后台时提醒您新消息和提及。';
+
+  @override
+  String get permissionsOnboardingGrantButton => '允许并继续';
+
+  @override
+  String get permissionsOnboardingSkipButton => '暂不授权并继续';
+
+  @override
   String get registerNamingPageWhatsYourName => '您的用户名';
 
   @override
@@ -834,6 +871,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String aboutPageSideloadUpdateContent(String version) {
     return '版本 $version 可用。请下载 APK 安装。';
   }
+
+  @override
+  String get aboutPageSideloadInstallPermissionHint =>
+      '安装下载的 APK 需要允许「从此来源安装应用」。下载完成后系统会询问；若曾拒绝，请到 设置 → 应用 → VoceChat → 安装未知应用（名称因设备而异）中开启。';
 
   @override
   String get aboutPageApkDownloading => '正在下载更新…';

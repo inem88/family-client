@@ -21,6 +21,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serverPageHistory => 'History';
 
   @override
+  String get permissionsOnboardingTitle => 'App-Berechtigungen';
+
+  @override
+  String get permissionsOnboardingSubtitle =>
+      'VoceChat benötigt Folgendes für Nachrichten, Medien und Hinweise. Sie können dies jederzeit in den Systemeinstellungen ändern.';
+
+  @override
+  String get permissionsOnboardingCameraTitle => 'Kamera';
+
+  @override
+  String get permissionsOnboardingCameraBody =>
+      'Fotos und Videos für Chats aufnehmen und QR-Codes zum Beitreten und Anmelden scannen.';
+
+  @override
+  String get permissionsOnboardingMicTitle => 'Mikrofon';
+
+  @override
+  String get permissionsOnboardingMicBody =>
+      'Sprachnachrichten und Ton bei Videoaufnahmen.';
+
+  @override
+  String get permissionsOnboardingPhotosTitle => 'Fotos & Mediathek';
+
+  @override
+  String get permissionsOnboardingPhotosBody =>
+      'Bilder, Videos und Dateien aus der Galerie zum Senden auswählen.';
+
+  @override
+  String get permissionsOnboardingNotificationsTitle => 'Benachrichtigungen';
+
+  @override
+  String get permissionsOnboardingNotificationsBody =>
+      'Neue Nachrichten und Erwähnungen anzeigen, wenn die App im Hintergrund ist.';
+
+  @override
+  String get permissionsOnboardingGrantButton => 'Erlauben und fortfahren';
+
+  @override
+  String get permissionsOnboardingSkipButton => 'Ohne Erteilung fortfahren';
+
+  @override
   String get registerNamingPageWhatsYourName => 'What\'s your name';
 
   @override
@@ -869,6 +910,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String aboutPageSideloadUpdateContent(String version) {
     return 'Version $version ist verfügbar. Laden Sie die APK zum Installieren herunter.';
   }
+
+  @override
+  String get aboutPageSideloadInstallPermissionHint =>
+      'Für die Installation der heruntergeladenen APK benötigt Android die Erlaubnis, Apps aus dieser Quelle zu installieren. Nach dem Download erscheint die Abfrage. Falls Sie zuvor verweigert haben: Einstellungen → Apps → VoceChat → Apps aus unbekannten Quellen (Bezeichnung je nach Gerät).';
 
   @override
   String get aboutPageApkDownloading => 'Update wird heruntergeladen…';

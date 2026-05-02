@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:vocechat_client/app_consts.dart';
+import 'package:vocechat_client/ui/app_colors.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:vocechat_client/services/android_apk_installer.dart';
 import 'package:vocechat_client/shared_funcs.dart';
@@ -11,16 +13,49 @@ import 'package:vocechat_client/ui/app_alert_dialog.dart';
 class AppUpdatePresentation {
   AppUpdatePresentation._();
 
-  static void showSideloadUpdateDialog(
+  static Future<void> showSideloadUpdateDialog(
     BuildContext context,
     String remoteVersion,
     String apkUrl,
-  ) {
+  ) async {
     final loc = AppLocalizations.of(context)!;
+
+    String? contentText;
+    Widget? contentWidget;
+
+    if (Platform.isAndroid) {
+      final installStatus = await Permission.requestInstallPackages.status;
+      if (!installStatus.isGranted) {
+        contentWidget = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(loc.aboutPageSideloadUpdateContent(remoteVersion)),
+            const SizedBox(height: 14),
+            Text(
+              loc.aboutPageSideloadInstallPermissionHint,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.4,
+                color: AppColors.grey500,
+              ),
+            ),
+          ],
+        );
+      } else {
+        contentText = loc.aboutPageSideloadUpdateContent(remoteVersion);
+      }
+    } else {
+      contentText = loc.aboutPageSideloadUpdateContent(remoteVersion);
+    }
+
+    if (!context.mounted) return;
+
     showAppAlert(
       context: context,
       title: loc.aboutPageSideloadUpdateTitle,
-      content: loc.aboutPageSideloadUpdateContent(remoteVersion),
+      content: contentText,
+      contentWidget: contentWidget,
       actions: [
         AppAlertDialogAction(
           text: loc.download,

@@ -126,6 +126,78 @@ abstract class AppLocalizations {
   /// **'History'**
   String get serverPageHistory;
 
+  /// No description provided for @permissionsOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App permissions'**
+  String get permissionsOnboardingTitle;
+
+  /// No description provided for @permissionsOnboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'VoceChat needs the following to send messages, media, and alerts. You can change them anytime in system settings.'**
+  String get permissionsOnboardingSubtitle;
+
+  /// No description provided for @permissionsOnboardingCameraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get permissionsOnboardingCameraTitle;
+
+  /// No description provided for @permissionsOnboardingCameraBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photos and videos for chats and scan QR codes for joining and login.'**
+  String get permissionsOnboardingCameraBody;
+
+  /// No description provided for @permissionsOnboardingMicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get permissionsOnboardingMicTitle;
+
+  /// No description provided for @permissionsOnboardingMicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice messages and capture audio when recording video.'**
+  String get permissionsOnboardingMicBody;
+
+  /// No description provided for @permissionsOnboardingPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos & library'**
+  String get permissionsOnboardingPhotosTitle;
+
+  /// No description provided for @permissionsOnboardingPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick images, videos, and files from your gallery to send in chats.'**
+  String get permissionsOnboardingPhotosBody;
+
+  /// No description provided for @permissionsOnboardingNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionsOnboardingNotificationsTitle;
+
+  /// No description provided for @permissionsOnboardingNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert you about new messages and mentions when the app is in the background.'**
+  String get permissionsOnboardingNotificationsBody;
+
+  /// No description provided for @permissionsOnboardingGrantButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and continue'**
+  String get permissionsOnboardingGrantButton;
+
+  /// No description provided for @permissionsOnboardingSkipButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without granting'**
+  String get permissionsOnboardingSkipButton;
+
   /// No description provided for @registerNamingPageWhatsYourName.
   ///
   /// In en, this message translates to:
@@ -1733,6 +1805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version} is available. Download the APK to install.'**
   String aboutPageSideloadUpdateContent(String version);
+
+  /// No description provided for @aboutPageSideloadInstallPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing the update needs permission to install apps from this source. After the download, Android will ask you to allow it. If you refused before, turn it on in Settings → Apps → VoceChat → Install unknown apps (wording may vary by device).'**
+  String get aboutPageSideloadInstallPermissionHint;
 
   /// No description provided for @aboutPageApkDownloading.
   ///

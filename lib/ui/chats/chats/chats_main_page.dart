@@ -1,11 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vocechat_client/app_consts.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:vocechat_client/event_bus_objects/private_channel_link_event.dart';
 import 'package:vocechat_client/globals.dart' as globals;
 import 'package:vocechat_client/globals.dart';
 import 'package:vocechat_client/shared_funcs.dart';
 import 'package:vocechat_client/ui/app_colors.dart';
+import 'package:vocechat_client/ui/onboarding/permissions_onboarding_page.dart';
 import 'package:vocechat_client/ui/app_icons_icons.dart';
 import 'package:vocechat_client/ui/chats/chats/chats_drawer.dart';
 import 'package:vocechat_client/ui/chats/chats/chats_page.dart';
@@ -35,13 +38,43 @@ class _ChatsMainPageState extends State<ChatsMainPage> {
 
   ValueNotifier<bool> disableGesture = ValueNotifier(false);
 
+  /// `null` — загрузка флага; `false` — показать экран разрешений.
+  bool? _permissionsOnboardingDone;
+
   @override
   void initState() {
     super.initState();
+    _loadPermissionsOnboardingFlag();
+  }
+
+  Future<void> _loadPermissionsOnboardingFlag() async {
+    final prefs = await SharedPreferences.getInstance();
+    final done = prefs.getBool(kPrefsPermissionsOnboardingDone) ?? false;
+    if (!mounted) return;
+    setState(() => _permissionsOnboardingDone = done);
+  }
+
+  Future<void> _completePermissionsOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(kPrefsPermissionsOnboardingDone, true);
+    if (!mounted) return;
+    setState(() => _permissionsOnboardingDone = true);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_permissionsOnboardingDone == null) {
+      return Scaffold(
+        backgroundColor: AppColors.barBg,
+        body: const Center(child: CupertinoActivityIndicator()),
+      );
+    }
+    if (_permissionsOnboardingDone == false) {
+      return PermissionsOnboardingPage(
+        onFinished: _completePermissionsOnboarding,
+      );
+    }
+
     final Uri? invitationLink =
         ModalRoute.of(context)!.settings.arguments as Uri?;
     if (invitationLink != null) {

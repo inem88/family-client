@@ -3,6 +3,19 @@
     "serverPageWelcomeSecondLine":"VoceChat.",
     "serverPageHostServer": "Host Server URL",
     "serverPageHistory": "History",
+
+    "permissionsOnboardingTitle": "App-Berechtigungen",
+    "permissionsOnboardingSubtitle": "VoceChat benötigt Folgendes für Nachrichten, Medien und Hinweise. Sie können dies jederzeit in den Systemeinstellungen ändern.",
+    "permissionsOnboardingCameraTitle": "Kamera",
+    "permissionsOnboardingCameraBody": "Fotos und Videos für Chats aufnehmen und QR-Codes zum Beitreten und Anmelden scannen.",
+    "permissionsOnboardingMicTitle": "Mikrofon",
+    "permissionsOnboardingMicBody": "Sprachnachrichten und Ton bei Videoaufnahmen.",
+    "permissionsOnboardingPhotosTitle": "Fotos & Mediathek",
+    "permissionsOnboardingPhotosBody": "Bilder, Videos und Dateien aus der Galerie zum Senden auswählen.",
+    "permissionsOnboardingNotificationsTitle": "Benachrichtigungen",
+    "permissionsOnboardingNotificationsBody": "Neue Nachrichten und Erwähnungen anzeigen, wenn die App im Hintergrund ist.",
+    "permissionsOnboardingGrantButton": "Erlauben und fortfahren",
+    "permissionsOnboardingSkipButton": "Ohne Erteilung fortfahren",
     
     "registerNamingPageWhatsYourName":"What's your name",
     "registerNamingPageWhatsYourNameContent":"Enter a name so people know how you'd like to be called. Your name will only be visible to others in spaces you joined.",
@@ -317,6 +330,7 @@
             "version": { "type": "String" }
         }
     },
+    "aboutPageSideloadInstallPermissionHint": "Für die Installation der heruntergeladenen APK benötigt Android die Erlaubnis, Apps aus dieser Quelle zu installieren. Nach dem Download erscheint die Abfrage. Falls Sie zuvor verweigert haben: Einstellungen → Apps → VoceChat → Apps aus unbekannten Quellen (Bezeichnung je nach Gerät).",
     "aboutPageApkDownloading": "Update wird heruntergeladen…",
     "aboutPageApkDownloadProgress": "Update wird heruntergeladen… {percent}%",
     "@aboutPageApkDownloadProgress": {

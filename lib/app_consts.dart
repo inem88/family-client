@@ -117,6 +117,10 @@ const List<String> codeExts = [
 
 const useCircleAvatar = true;
 
+/// SharedPreferences key: permission onboarding completed after first login.
+const String kPrefsPermissionsOnboardingDone =
+    'permissions_onboarding_done_v1';
+
 /// `{ "version", "version_code"?, "url"?, "urls"?: { "arm64-v8a": "..." } }`
 const String kAndroidUpdateManifestUrl =
     'https://messenger.bewised.ru/update-service/app.json';

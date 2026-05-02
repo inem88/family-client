@@ -376,6 +376,14 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
   }
 
   void _handleRemoteNotificationMessage(RemoteMessage message) async {
+    // If the server puts an https URL in FCM "notification" (e.g. android.link /
+    // click_action), Android may open the browser instead of the app — fix on send side.
+    if (App.app.userDb == null) {
+      App.logger
+          .warning('FCM tap before login/userDb ready; data=${message.data}');
+      return;
+    }
+
     final notificationServerId = message.data['vocechat_server_id'];
 
     // [currentServerId] might be empty.
