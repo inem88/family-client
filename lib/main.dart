@@ -8,6 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_portal/flutter_portal.dart';
@@ -15,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_logger/simple_logger.dart';
 import 'package:app_links/app_links.dart';
 import 'package:vocechat_client/app.dart';
+import 'package:vocechat_client/app_consts.dart';
 import 'package:vocechat_client/dao/org_dao/chat_server.dart';
 import 'package:vocechat_client/dao/org_dao/status.dart';
 import 'package:vocechat_client/dao/org_dao/userdb.dart';
@@ -32,6 +34,8 @@ import 'package:vocechat_client/ui/chats/chats/chats_main_page.dart';
 import 'package:vocechat_client/ui/chats/chats/chats_page.dart';
 import 'package:vocechat_client/ui/contact/contacts_page.dart';
 import 'package:vocechat_client/ui/settings/settings_page.dart';
+import 'package:vocechat_client/services/voce_send_service.dart';
+import 'package:vocechat_client/ui/widgets/chat_selection_sheet.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -147,6 +151,8 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
   bool _isConnecting = false;
 
   bool _firstTimeRefreshSinceAppOpens = true;
+  StreamSubscription<List<SharedMediaFile>>? _shareMediaSubscription;
+  String? _lastSharedBatchSignature;
 
   @override
   void initState() {
@@ -164,12 +170,14 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
 
     _handleInitialNotification();
     _setupForegroundNotification();
+    _initShareIntentHandler();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _connectivitySubscription.cancel();
+    _shareMediaSubscription?.cancel();
 
     super.dispose();
   }
@@ -446,6 +454,76 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
 
     _isConnecting = false;
     return;
+  }
+
+  void _initShareIntentHandler() {
+    _shareMediaSubscription =
+        ReceiveSharingIntent.instance.getMediaStream().listen((mediaFiles) {
+      _handleSharedMedia(mediaFiles);
+    }, onError: (err) {
+      App.logger.severe(err);
+    });
+
+    ReceiveSharingIntent.instance.getInitialMedia().then((mediaFiles) {
+      _handleSharedMedia(mediaFiles);
+      ReceiveSharingIntent.instance.reset();
+    }).catchError((err) {
+      App.logger.severe(err);
+    });
+  }
+
+  void _handleSharedMedia(List<SharedMediaFile> mediaFiles) {
+    if (mediaFiles.isEmpty) return;
+
+    final paths =
+        mediaFiles.map((e) => e.path).where((e) => e.isNotEmpty).toList();
+    if (paths.isEmpty) return;
+
+    final signature = paths.join("|");
+    if (_lastSharedBatchSignature == signature) return;
+    _lastSharedBatchSignature = signature;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = navigatorKey.currentContext;
+      if (context == null) return;
+
+      showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(8), topRight: Radius.circular(8))),
+          builder: (context) {
+            return SizedBox(
+              height: MediaQuery.of(context).size.height * 0.75,
+              child: ChatSelectionSheet(
+                title: AppLocalizations.of(context)!.forwardTo,
+                onSubmit: (uidNotifier, gidNotifier, buttonStatus) async {
+                  buttonStatus.value = ButtonStatus.inProgress;
+                  try {
+                    for (final uid in uidNotifier.value) {
+                      for (final path in paths) {
+                        VoceSendService().sendUserFile(uid, path);
+                      }
+                    }
+                    for (final gid in gidNotifier.value) {
+                      for (final path in paths) {
+                        VoceSendService().sendChannelFile(gid, path);
+                      }
+                    }
+                    buttonStatus.value = ButtonStatus.success;
+                  } catch (e) {
+                    App.logger.severe(e);
+                    buttonStatus.value = ButtonStatus.error;
+                  }
+                  Future.delayed(const Duration(seconds: 2)).then((_) {
+                    buttonStatus.value = ButtonStatus.normal;
+                  });
+                },
+              ),
+            );
+          });
+    });
   }
 }
 

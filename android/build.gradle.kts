@@ -31,3 +31,21 @@ gradle.projectsEvaluated {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+
+// Точечный фикс: у receive_sharing_intent Kotlin/Java таргеты могут расходиться.
+gradle.projectsEvaluated {
+    allprojects {
+        if (name == "receive_sharing_intent") {
+            tasks.withType<JavaCompile>().configureEach {
+                sourceCompatibility = "17"
+                targetCompatibility = "17"
+            }
+            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                }
+            }
+        }
+    }
+}
