@@ -309,6 +309,17 @@
     "aboutPageChangeLog":"changelog",
     "aboutPageUpdateTitleUpToDate":"Current Version is Up-to-date",
     "aboutPageUpdateTitleUpToDateContent":"You are using the latest VoceChat App.",
+    "aboutPageSideloadUpdateTitle":"Update verfügbar",
+    "aboutPageSideloadUpdateContent":"Version {version} ist verfügbar. Laden Sie die APK zum Installieren herunter.",
+    "@aboutPageSideloadUpdateContent": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageApkDownloading": "Update wird heruntergeladen…",
+    "aboutPageApkDownloadFailed": "Update konnte nicht heruntergeladen werden.",
+    "aboutPageApkInstallBlocked": "Erlauben Sie die Installation aus dieser Quelle in den Systemeinstellungen und versuchen Sie es erneut.",
+    "aboutPageApkOpenBrowserFallback": "Download wird im Browser geöffnet.",
     "aboutPageCopyRight":"© Privoce Inc. All Rights Reserved.",
 
     "firebaseEnable": "Enable",

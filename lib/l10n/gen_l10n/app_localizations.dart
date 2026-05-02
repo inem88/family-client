@@ -96,10 +96,10 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('zh'),
     Locale('de'),
-    Locale('ru')
+    Locale('en'),
+    Locale('ru'),
+    Locale('zh')
   ];
 
   /// No description provided for @serverPageWelcomeFirstLine.
@@ -1716,6 +1716,42 @@ abstract class AppLocalizations {
   /// **'You are using the latest VoceChat App.'**
   String get aboutPageUpdateTitleUpToDateContent;
 
+  /// No description provided for @aboutPageSideloadUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get aboutPageSideloadUpdateTitle;
+
+  /// No description provided for @aboutPageSideloadUpdateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available. Download the APK to install.'**
+  String aboutPageSideloadUpdateContent(String version);
+
+  /// No description provided for @aboutPageApkDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get aboutPageApkDownloading;
+
+  /// No description provided for @aboutPageApkDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the update.'**
+  String get aboutPageApkDownloadFailed;
+
+  /// No description provided for @aboutPageApkInstallBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installing apps from this source in system settings, then try again.'**
+  String get aboutPageApkInstallBlocked;
+
+  /// No description provided for @aboutPageApkOpenBrowserFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening download in the browser instead.'**
+  String get aboutPageApkOpenBrowserFallback;
+
   /// No description provided for @aboutPageCopyRight.
   ///
   /// In en, this message translates to:
@@ -2148,7 +2184,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'zh', 'de', 'ru'].contains(locale.languageCode);
+      <String>['de', 'en', 'ru', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

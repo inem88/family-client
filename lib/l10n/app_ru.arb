@@ -309,6 +309,17 @@
     "aboutPageChangeLog":"список изменений",
     "aboutPageUpdateTitleUpToDate":"Установлена актуальная версия",
     "aboutPageUpdateTitleUpToDateContent":"Вы используете последнюю версию приложения VoceChat.",
+    "aboutPageSideloadUpdateTitle":"Доступно обновление",
+    "aboutPageSideloadUpdateContent":"Доступна версия {version}. Скачайте APK для установки.",
+    "@aboutPageSideloadUpdateContent": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageApkDownloading": "Загрузка обновления…",
+    "aboutPageApkDownloadFailed": "Не удалось скачать обновление.",
+    "aboutPageApkInstallBlocked": "Разрешите установку приложений из этого источника в настройках системы и повторите попытку.",
+    "aboutPageApkOpenBrowserFallback": "Открываю загрузку в браузере.",
     "aboutPageCopyRight":"© Privoce Inc. Все права защищены.",
 
     "firebaseEnable": "Включить",

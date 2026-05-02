@@ -338,7 +338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get image => '图片';
 
   @override
-  String get photo => '照片';
+  String get photo => 'Photo';
 
   @override
   String get imageBeDeletedDes => '图片可能已被删除。';
@@ -823,6 +823,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutPageUpdateTitleUpToDateContent => '您使用的是最新版本的 VoceChat。';
+
+  @override
+  String get aboutPageSideloadUpdateTitle => '有可用更新';
+
+  @override
+  String aboutPageSideloadUpdateContent(String version) {
+    return '版本 $version 可用。请下载 APK 安装。';
+  }
+
+  @override
+  String get aboutPageApkDownloading => '正在下载更新…';
+
+  @override
+  String get aboutPageApkDownloadFailed => '无法下载更新。';
+
+  @override
+  String get aboutPageApkInstallBlocked => '请在系统设置中允许从此来源安装应用后重试。';
+
+  @override
+  String get aboutPageApkOpenBrowserFallback => '改为在浏览器中打开下载。';
 
   @override
   String get aboutPageCopyRight => '© Privoce Inc. 保留所有权利。';

@@ -308,6 +308,17 @@
     "aboutPageChangeLog":"更新日志",
     "aboutPageUpdateTitleUpToDate":"此版本为最新",
     "aboutPageUpdateTitleUpToDateContent":"您使用的是最新版本的 VoceChat。",
+    "aboutPageSideloadUpdateTitle":"有可用更新",
+    "aboutPageSideloadUpdateContent":"版本 {version} 可用。请下载 APK 安装。",
+    "@aboutPageSideloadUpdateContent": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageApkDownloading": "正在下载更新…",
+    "aboutPageApkDownloadFailed": "无法下载更新。",
+    "aboutPageApkInstallBlocked": "请在系统设置中允许从此来源安装应用后重试。",
+    "aboutPageApkOpenBrowserFallback": "改为在浏览器中打开下载。",
     "aboutPageCopyRight":"© Privoce Inc. 保留所有权利。",
 
     "firebaseEnable": "启用",

@@ -31,6 +31,10 @@ val hasReleaseKeystore =
         releaseKeystoreFile != null &&
         releaseKeystoreFile.isFile
 
+/** В Docker включаем через ORG_GRADLE_PROJECT_requireReleaseSigning=true — без keystore release не собираем (иначе debug-подпись и нельзя обновить поверх). */
+val requireReleaseSigning =
+    project.findProperty("requireReleaseSigning")?.toString() == "true"
+
 android {
     namespace = "com.privoce.vocechatclient"
     compileSdk = flutter.compileSdkVersion
@@ -73,10 +77,15 @@ android {
     buildTypes {
         release {
             signingConfig =
-                if (hasReleaseKeystore) {
-                    signingConfigs.getByName("release")
-                } else {
-                    signingConfigs.getByName("debug")
+                when {
+                    hasReleaseKeystore -> signingConfigs.getByName("release")
+                    requireReleaseSigning ->
+                        error(
+                            "Release keystore required: android/key.properties + storeFile are missing or invalid. " +
+                                "Without them Gradle signs release with the debug key — updates then fail (Android asks to uninstall first). " +
+                                "Fix storeFile path (relative to android/app/) or add keystore."
+                        )
+                    else -> signingConfigs.getByName("debug")
                 }
         }
     }

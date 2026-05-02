@@ -860,6 +860,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are using the latest VoceChat App.';
 
   @override
+  String get aboutPageSideloadUpdateTitle => 'Update available';
+
+  @override
+  String aboutPageSideloadUpdateContent(String version) {
+    return 'Version $version is available. Download the APK to install.';
+  }
+
+  @override
+  String get aboutPageApkDownloading => 'Downloading update…';
+
+  @override
+  String get aboutPageApkDownloadFailed => 'Could not download the update.';
+
+  @override
+  String get aboutPageApkInstallBlocked =>
+      'Allow installing apps from this source in system settings, then try again.';
+
+  @override
+  String get aboutPageApkOpenBrowserFallback =>
+      'Opening download in the browser instead.';
+
+  @override
   String get aboutPageCopyRight => '© Privoce Inc. All Rights Reserved.';
 
   @override

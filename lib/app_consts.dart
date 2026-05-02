@@ -116,3 +116,7 @@ const List<String> codeExts = [
 ];
 
 const useCircleAvatar = true;
+
+/// `{ "version", "version_code"?, "url"?, "urls"?: { "arm64-v8a": "..." } }`
+const String kAndroidUpdateManifestUrl =
+    'https://messenger.bewised.ru/update-service/app.json';
