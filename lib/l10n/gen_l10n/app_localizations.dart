@@ -750,6 +750,12 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get image;
 
+  /// No description provided for @chatAttachPictureOrFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture / File'**
+  String get chatAttachPictureOrFile;
+
   /// No description provided for @photo.
   ///
   /// In en, this message translates to:
@@ -1734,6 +1740,12 @@ abstract class AppLocalizations {
   /// **'Downloading update…'**
   String get aboutPageApkDownloading;
 
+  /// No description provided for @aboutPageApkDownloadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update… {percent}%'**
+  String aboutPageApkDownloadProgress(int percent);
+
   /// No description provided for @aboutPageApkDownloadFailed.
   ///
   /// In en, this message translates to:
@@ -1751,6 +1763,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening download in the browser instead.'**
   String get aboutPageApkOpenBrowserFallback;
+
+  /// No description provided for @aboutPageBackgroundUpdateSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {version} is available.'**
+  String aboutPageBackgroundUpdateSnack(String version);
+
+  /// No description provided for @aboutPageBackgroundUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get aboutPageBackgroundUpdateAction;
 
   /// No description provided for @aboutPageCopyRight.
   ///

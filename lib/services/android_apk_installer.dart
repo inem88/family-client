@@ -22,39 +22,35 @@ class AndroidApkInstaller {
     final loc = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.maybeOf(context);
 
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 16),
-            Expanded(child: Text(loc.aboutPageApkDownloading)),
-          ],
-        ),
-      ),
-    );
-
     late File file;
     try {
       final dir = await getTemporaryDirectory();
       file = File('${dir.path}/vocechat_app_update.apk');
       if (await file.exists()) await file.delete();
 
-      await Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(minutes: 15),
+      if (!context.mounted) return;
+
+      final ok = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => _ApkDownloadProgressDialog(
+          url: url,
+          targetPath: file.path,
+          loc: loc,
         ),
-      ).download(
-        url,
-        file.path,
-        options: Options(headers: {'User-Agent': 'VoceChat-Android'}),
       );
 
+      if (ok != true) {
+        if (ok == false && context.mounted) {
+          messenger?.showSnackBar(
+            SnackBar(content: Text(loc.aboutPageApkDownloadFailed)),
+          );
+          await SharedFuncs.appLaunchUrl(Uri.parse(url));
+        }
+        return;
+      }
+
       if (!context.mounted) return;
-      Navigator.of(context, rootNavigator: true).pop();
 
       final perm = await Permission.requestInstallPackages.request();
       if (!perm.isGranted) {
@@ -89,13 +85,92 @@ class AndroidApkInstaller {
       }
     } catch (e, st) {
       App.logger.severe('$e\n$st');
-      if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
       messenger?.showSnackBar(
         SnackBar(content: Text(loc.aboutPageApkDownloadFailed)),
       );
       await SharedFuncs.appLaunchUrl(Uri.parse(url));
     }
+  }
+}
+
+class _ApkDownloadProgressDialog extends StatefulWidget {
+  const _ApkDownloadProgressDialog({
+    required this.url,
+    required this.targetPath,
+    required this.loc,
+  });
+
+  final String url;
+  final String targetPath;
+  final AppLocalizations loc;
+
+  @override
+  State<_ApkDownloadProgressDialog> createState() =>
+      _ApkDownloadProgressDialogState();
+}
+
+class _ApkDownloadProgressDialogState extends State<_ApkDownloadProgressDialog> {
+  double? _fraction;
+
+  @override
+  void initState() {
+    super.initState();
+    _download();
+  }
+
+  Future<void> _download() async {
+    try {
+      await Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(minutes: 15),
+        ),
+      ).download(
+        widget.url,
+        widget.targetPath,
+        options: Options(headers: {'User-Agent': 'VoceChat-Android'}),
+        onReceiveProgress: (received, total) {
+          if (!mounted) return;
+          if (total <= 0) {
+            setState(() => _fraction = null);
+          } else {
+            setState(() => _fraction = received / total);
+          }
+        },
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e, st) {
+      App.logger.severe('$e\n$st');
+      if (mounted) {
+        Navigator.of(context).pop(false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = _fraction != null
+        ? (_fraction! * 100).round().clamp(0, 100)
+        : null;
+
+    return AlertDialog(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_fraction != null)
+            LinearProgressIndicator(value: _fraction)
+          else
+            const LinearProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(
+            pct != null
+                ? widget.loc.aboutPageApkDownloadProgress(pct)
+                : widget.loc.aboutPageApkDownloading,
+          ),
+        ],
+      ),
+    );
   }
 }

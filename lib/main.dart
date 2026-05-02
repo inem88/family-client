@@ -1,11 +1,11 @@
 import 'dart:async';
-// import 'dart:io';
+import 'dart:io' show Platform;
 import 'dart:ui';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -36,6 +36,8 @@ import 'package:vocechat_client/ui/contact/contacts_page.dart';
 import 'package:vocechat_client/ui/settings/settings_page.dart';
 import 'package:vocechat_client/services/voce_send_service.dart';
 import 'package:vocechat_client/ui/widgets/chat_selection_sheet.dart';
+import 'package:vocechat_client/services/app_update_service.dart';
+import 'package:vocechat_client/ui/settings/app_update_presentation.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -154,6 +156,9 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
   StreamSubscription<List<SharedMediaFile>>? _shareMediaSubscription;
   String? _lastSharedBatchSignature;
 
+  Timer? _periodicUpdateCheckTimer;
+  String? _backgroundSnackShownForVersion;
+
   @override
   void initState() {
     super.initState();
@@ -171,6 +176,7 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
     _handleInitialNotification();
     _setupForegroundNotification();
     _initShareIntentHandler();
+    _schedulePeriodicUpdateChecks();
   }
 
   @override
@@ -178,8 +184,57 @@ class _VoceChatAppState extends State<VoceChatApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _connectivitySubscription.cancel();
     _shareMediaSubscription?.cancel();
+    _periodicUpdateCheckTimer?.cancel();
 
     super.dispose();
+  }
+
+  void _schedulePeriodicUpdateChecks() {
+    _periodicUpdateCheckTimer?.cancel();
+    _periodicUpdateCheckTimer = Timer.periodic(
+      const Duration(minutes: 15),
+      (_) => _runBackgroundUpdateCheck(),
+    );
+    Future<void>.delayed(
+      const Duration(seconds: 15),
+      _runBackgroundUpdateCheck,
+    );
+  }
+
+  Future<void> _runBackgroundUpdateCheck() async {
+    if (kIsWeb) return;
+    if (!Platform.isAndroid && !Platform.isIOS) return;
+
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null) return;
+
+    final result = await AppUpdateService.checkForUpdates();
+
+    final ctx2 = navigatorKey.currentContext;
+    if (ctx2 == null || !ctx2.mounted) return;
+
+    switch (result) {
+      case AppUpdateUpToDate():
+      case AppUpdateNetworkError():
+        return;
+      case AppUpdateSideloadAvailable(:final version, :final apkUrl):
+        if (_backgroundSnackShownForVersion == version) return;
+        _backgroundSnackShownForVersion = version;
+        AppUpdatePresentation.showBackgroundUpdateSnackBar(
+          ctx2,
+          version: version,
+          sideload: true,
+          apkUrl: apkUrl,
+        );
+      case AppUpdateStoreOrWebAvailable(:final latestVersion):
+        if (_backgroundSnackShownForVersion == latestVersion) return;
+        _backgroundSnackShownForVersion = latestVersion;
+        AppUpdatePresentation.showBackgroundUpdateSnackBar(
+          ctx2,
+          version: latestVersion,
+          sideload: false,
+        );
+    }
   }
 
   @override

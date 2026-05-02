@@ -128,6 +128,7 @@
 
     "idNumber":"ID",
     "image":"Картинка",
+    "chatAttachPictureOrFile":"Картинка / Файл",
     "photo":"Фото",
     "imageBeDeletedDes":"Возможно, изображение было удалено.",
     "inputInvitationLink":"Ввести ссылку-приглашение",
@@ -317,9 +318,22 @@
         }
     },
     "aboutPageApkDownloading": "Загрузка обновления…",
+    "aboutPageApkDownloadProgress": "Загрузка обновления… {percent}%",
+    "@aboutPageApkDownloadProgress": {
+        "placeholders": {
+            "percent": { "type": "int" }
+        }
+    },
     "aboutPageApkDownloadFailed": "Не удалось скачать обновление.",
     "aboutPageApkInstallBlocked": "Разрешите установку приложений из этого источника в настройках системы и повторите попытку.",
     "aboutPageApkOpenBrowserFallback": "Открываю загрузку в браузере.",
+    "aboutPageBackgroundUpdateSnack": "Доступно обновление {version}.",
+    "@aboutPageBackgroundUpdateSnack": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageBackgroundUpdateAction": "Установить",
     "aboutPageCopyRight":"© Privoce Inc. Все права защищены.",
 
     "firebaseEnable": "Включить",

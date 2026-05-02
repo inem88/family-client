@@ -358,6 +358,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get image => 'Картинка';
 
   @override
+  String get chatAttachPictureOrFile => 'Картинка / Файл';
+
+  @override
   String get photo => 'Фото';
 
   @override
@@ -877,6 +880,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutPageApkDownloading => 'Загрузка обновления…';
 
   @override
+  String aboutPageApkDownloadProgress(int percent) {
+    return 'Загрузка обновления… $percent%';
+  }
+
+  @override
   String get aboutPageApkDownloadFailed => 'Не удалось скачать обновление.';
 
   @override
@@ -885,6 +893,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutPageApkOpenBrowserFallback => 'Открываю загрузку в браузере.';
+
+  @override
+  String aboutPageBackgroundUpdateSnack(String version) {
+    return 'Доступно обновление $version.';
+  }
+
+  @override
+  String get aboutPageBackgroundUpdateAction => 'Установить';
 
   @override
   String get aboutPageCopyRight => '© Privoce Inc. Все права защищены.';

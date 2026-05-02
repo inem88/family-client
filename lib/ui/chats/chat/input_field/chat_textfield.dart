@@ -28,6 +28,7 @@ import 'package:vocechat_client/ui/chats/chat/message_tile/image_bubble/tile_ima
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar.dart';
 import 'package:vocechat_client/ui/widgets/avatar/voce_avatar_size.dart';
 import 'package:vocechat_client/l10n/gen_l10n/app_localizations.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
 enum InputType { text, voice }
 enum CameraCaptureMode { photo, video }
@@ -103,6 +104,59 @@ class _ChatTextFieldState extends State<ChatTextField> {
     widget.reactionDataNotifier.removeListener(onReactionDataChange);
 
     markupSet = {};
+  }
+
+  void _insertEmojiAtSelection(String emoji) {
+    final c = widget.mentionsKey.currentState?.controller;
+    if (c == null) return;
+    final text = c.text;
+    final sel = c.selection;
+    final start = sel.isValid ? sel.start : text.length;
+    final end = sel.isValid ? sel.end : text.length;
+    final newText = text.replaceRange(
+      start.clamp(0, text.length),
+      end.clamp(0, text.length),
+      emoji,
+    );
+    final next = start + emoji.length;
+    c.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(
+        offset: next.clamp(0, newText.length),
+      ),
+    );
+  }
+
+  void _openEmojiPicker() {
+    if (widget.mentionsKey.currentState?.controller == null) return;
+
+    FocusScope.of(context).unfocus();
+
+    final locale = Localizations.localeOf(context);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: SizedBox(
+            height: 360,
+            child: EmojiPicker(
+              onEmojiSelected: (_, emoji) {
+                _insertEmojiAtSelection(emoji.emoji);
+              },
+              config: Config(
+                height: 320,
+                locale: locale,
+              ),
+            ),
+          ),
+        );
+      },
+    ).whenComplete(() {
+      if (mounted) {
+        widget.focusNode.requestFocus();
+      }
+    });
   }
 
   @override
@@ -204,8 +258,8 @@ class _ChatTextFieldState extends State<ChatTextField> {
                                   height: widget._height,
                                   child: CupertinoButton(
                                       padding: EdgeInsets.zero,
-                                      onPressed: _sendFile,
-                                      child: Icon(Icons.folder,
+                                      onPressed: _openEmojiPicker,
+                                      child: Icon(Icons.emoji_emotions_outlined,
                                           color: AppColors.grey800)),
                                 ),
                               ],
@@ -734,7 +788,8 @@ class _ChatTextFieldState extends State<ChatTextField> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: Text(AppLocalizations.of(context)!.image),
+              title: Text(
+                  AppLocalizations.of(context)!.chatAttachPictureOrFile),
               onTap: () => Navigator.of(context).pop(MediaSourceMode.gallery),
             ),
             ListTile(
@@ -763,8 +818,13 @@ class _ChatTextFieldState extends State<ChatTextField> {
     final picker = ImagePicker();
     switch (mode) {
       case MediaSourceMode.gallery:
-        final picked = await picker.pickMultipleMedia();
-        return picked.map((e) => e.path).where((e) => e.isNotEmpty).toList();
+        final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+        if (result == null || result.files.isEmpty) return [];
+        return result.files
+            .map((f) => f.path)
+            .whereType<String>()
+            .where((p) => p.isNotEmpty)
+            .toList();
       case MediaSourceMode.cameraPhoto:
         final hasPermission = await _requestCameraPermission(
           CameraCaptureMode.photo,
@@ -807,24 +867,6 @@ class _ChatTextFieldState extends State<ChatTextField> {
       return false;
     }
     return true;
-  }
-
-  void _sendFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    final path = result?.files.single.path;
-
-    if (path != null && path.isNotEmpty) {
-      if (widget.userInfoMNotifier != null) {
-        VoceSendService()
-            .sendUserFile(widget.userInfoMNotifier!.value.uid, path);
-      } else if (widget.groupInfoMNotifier != null) {
-        VoceSendService()
-            .sendChannelFile(widget.groupInfoMNotifier!.value.gid, path);
-      }
-    } else {
-      // User canceled the picker
-      return;
-    }
   }
 
   void _micIconPressed() {

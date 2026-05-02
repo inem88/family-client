@@ -128,6 +128,7 @@
 
     "idNumber":"ID Number",
     "image":"Image",
+    "chatAttachPictureOrFile":"Picture / File",
     "photo":"Photo",
     "imageBeDeletedDes":"Image might have been deleted.",
     "inputInvitationLink":"Input Invitation Link",
@@ -317,9 +318,22 @@
         }
     },
     "aboutPageApkDownloading": "Downloading update…",
+    "aboutPageApkDownloadProgress": "Downloading update… {percent}%",
+    "@aboutPageApkDownloadProgress": {
+        "placeholders": {
+            "percent": { "type": "int" }
+        }
+    },
     "aboutPageApkDownloadFailed": "Could not download the update.",
     "aboutPageApkInstallBlocked": "Allow installing apps from this source in system settings, then try again.",
     "aboutPageApkOpenBrowserFallback": "Opening download in the browser instead.",
+    "aboutPageBackgroundUpdateSnack": "Update {version} is available.",
+    "@aboutPageBackgroundUpdateSnack": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageBackgroundUpdateAction": "Install",
     "aboutPageCopyRight":"© Privoce Inc. All Rights Reserved.",
 
     "firebaseEnable": "Enable",

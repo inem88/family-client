@@ -131,6 +131,7 @@
     
     "idNumber":"ID号",
     "image":"图片",
+    "chatAttachPictureOrFile":"图片 / 文件",
     "imageBeDeletedDes":"图片可能已被删除。",
     "inputInvitationLink":"输入邀请链接",
     "invalidLinkFormat":"无效的链接格式",
@@ -316,9 +317,22 @@
         }
     },
     "aboutPageApkDownloading": "正在下载更新…",
+    "aboutPageApkDownloadProgress": "正在下载更新… {percent}%",
+    "@aboutPageApkDownloadProgress": {
+        "placeholders": {
+            "percent": { "type": "int" }
+        }
+    },
     "aboutPageApkDownloadFailed": "无法下载更新。",
     "aboutPageApkInstallBlocked": "请在系统设置中允许从此来源安装应用后重试。",
     "aboutPageApkOpenBrowserFallback": "改为在浏览器中打开下载。",
+    "aboutPageBackgroundUpdateSnack": "有可用更新 {version}。",
+    "@aboutPageBackgroundUpdateSnack": {
+        "placeholders": {
+            "version": { "type": "String" }
+        }
+    },
+    "aboutPageBackgroundUpdateAction": "安装",
     "aboutPageCopyRight":"© Privoce Inc. 保留所有权利。",
 
     "firebaseEnable": "启用",

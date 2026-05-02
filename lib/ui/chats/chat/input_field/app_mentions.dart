@@ -494,6 +494,12 @@ class AppMentionsState extends State<AppMentions> {
       return;
     }
 
+    // Не разбирать токен во время IME-композиции (эмодзи, CJK): иначе setState ломает ввод.
+    final v = controller!.value;
+    if (!v.composing.isCollapsed) {
+      return;
+    }
+
     final cursorPos = controller!.selection.baseOffset;
 
     if (cursorPos < 0) return;
@@ -650,6 +656,8 @@ class AppMentionsState extends State<AppMentions> {
                     );
                   default:
                     return TextField(
+                      spellCheckConfiguration:
+                          const SpellCheckConfiguration.disabled(),
                       selectionControls: widget.selectionControls,
                       maxLines: widget.maxLines,
                       minLines: widget.minLines,

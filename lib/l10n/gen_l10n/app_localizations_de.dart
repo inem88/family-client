@@ -352,6 +352,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get image => 'Bild';
 
   @override
+  String get chatAttachPictureOrFile => 'Bild / Datei';
+
+  @override
   String get photo => 'Foto';
 
   @override
@@ -871,6 +874,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutPageApkDownloading => 'Update wird heruntergeladen…';
 
   @override
+  String aboutPageApkDownloadProgress(int percent) {
+    return 'Update wird heruntergeladen… $percent%';
+  }
+
+  @override
   String get aboutPageApkDownloadFailed =>
       'Update konnte nicht heruntergeladen werden.';
 
@@ -881,6 +889,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aboutPageApkOpenBrowserFallback =>
       'Download wird im Browser geöffnet.';
+
+  @override
+  String aboutPageBackgroundUpdateSnack(String version) {
+    return 'Update $version ist verfügbar.';
+  }
+
+  @override
+  String get aboutPageBackgroundUpdateAction => 'Installieren';
 
   @override
   String get aboutPageCopyRight => '© Privoce Inc. All Rights Reserved.';

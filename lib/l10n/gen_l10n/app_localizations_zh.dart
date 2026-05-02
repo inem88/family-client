@@ -338,6 +338,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get image => '图片';
 
   @override
+  String get chatAttachPictureOrFile => '图片 / 文件';
+
+  @override
   String get photo => 'Photo';
 
   @override
@@ -836,6 +839,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageApkDownloading => '正在下载更新…';
 
   @override
+  String aboutPageApkDownloadProgress(int percent) {
+    return '正在下载更新… $percent%';
+  }
+
+  @override
   String get aboutPageApkDownloadFailed => '无法下载更新。';
 
   @override
@@ -843,6 +851,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutPageApkOpenBrowserFallback => '改为在浏览器中打开下载。';
+
+  @override
+  String aboutPageBackgroundUpdateSnack(String version) {
+    return '有可用更新 $version。';
+  }
+
+  @override
+  String get aboutPageBackgroundUpdateAction => '安装';
 
   @override
   String get aboutPageCopyRight => '© Privoce Inc. 保留所有权利。';

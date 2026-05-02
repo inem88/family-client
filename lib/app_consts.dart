@@ -120,3 +120,9 @@ const useCircleAvatar = true;
 /// `{ "version", "version_code"?, "url"?, "urls"?: { "arm64-v8a": "..." } }`
 const String kAndroidUpdateManifestUrl =
     'https://messenger.bewised.ru/update-service/app.json';
+
+const String kIosAppStoreUrl =
+    'https://apps.apple.com/app/vocechat/id1631779678';
+const String kAndroidGooglePlayUrl =
+    'https://play.app.goo.gl/?link=https://play.google.com/store/apps/details?id=com.privoce.vocechatclient';
+const String kVoceChatWebsiteUrl = 'https://voce.chat/';
