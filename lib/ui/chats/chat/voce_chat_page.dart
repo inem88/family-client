@@ -1086,7 +1086,7 @@ class _VoceChatPageState extends State<VoceChatPage>
 
   Future<void> _jumpToMessage(int mid) async {
     showBusyDialog();
-    final ok = await widget.controller.ensureMidLoaded(mid);
+    final ok = await widget.controller.ensureMidVisible(mid);
     dismissBusyDialog();
     if (!mounted) {
       return;
@@ -1101,38 +1101,84 @@ class _VoceChatPageState extends State<VoceChatPage>
       return;
     }
 
-    void scheduleEnsureVisible(int attempt) {
-      if (!mounted) {
-        return;
-      }
-      if (attempt > 24) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                AppLocalizations.of(context)!.chatMessageSearchJumpFailed),
-          ),
-        );
-        return;
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        final ctx = _msgAnchorKeys[mid]?.currentContext;
-        if (ctx != null) {
-          Scrollable.ensureVisible(
-            ctx,
-            alignment: 0.35,
-            duration: const Duration(milliseconds: 400),
-            curve: Curves.easeInOut,
-          );
-          _recomputeVideoPreviewCandidate();
-        } else {
-          scheduleEnsureVisible(attempt + 1);
-        }
-      });
+    await _scrollUntilMidAnchored(mid);
+    if (!mounted) {
+      return;
     }
 
-    scheduleEnsureVisible(0);
+    final ctx = _msgAnchorKeys[mid]?.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.35,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+      _recomputeVideoPreviewCandidate();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.chatMessageSearchJumpFailed),
+        ),
+      );
+    }
+  }
+
+  /// [AnimatedList] builds lazily; without scrolling, [GlobalKey] has no context.
+  Future<void> _scrollUntilMidAnchored(int mid) async {
+    if (_msgAnchorKeys[mid]?.currentContext != null) {
+      return;
+    }
+
+    Future<void> scanTowardsOlder() async {
+      for (var i = 0; i < 80 && mounted; i++) {
+        if (_msgAnchorKeys[mid]?.currentContext != null) {
+          return;
+        }
+        if (!_scrollController.hasClients) {
+          await Future<void>.delayed(const Duration(milliseconds: 16));
+          continue;
+        }
+        final pos = _scrollController.position;
+        if (pos.pixels >= pos.maxScrollExtent - 0.5) {
+          break;
+        }
+        final next = (pos.pixels + 360).clamp(0.0, pos.maxScrollExtent);
+        if ((next - pos.pixels).abs() < 0.5) {
+          break;
+        }
+        _scrollController.jumpTo(next);
+        await Future<void>.delayed(const Duration(milliseconds: 12));
+      }
+    }
+
+    Future<void> scanTowardsNewer() async {
+      for (var i = 0; i < 80 && mounted; i++) {
+        if (_msgAnchorKeys[mid]?.currentContext != null) {
+          return;
+        }
+        if (!_scrollController.hasClients) {
+          await Future<void>.delayed(const Duration(milliseconds: 16));
+          continue;
+        }
+        final pos = _scrollController.position;
+        if (pos.pixels <= 0.5) {
+          break;
+        }
+        final next = (pos.pixels - 360).clamp(0.0, pos.maxScrollExtent);
+        if ((next - pos.pixels).abs() < 0.5) {
+          break;
+        }
+        _scrollController.jumpTo(next);
+        await Future<void>.delayed(const Duration(milliseconds: 12));
+      }
+    }
+
+    await scanTowardsOlder();
+    if (_msgAnchorKeys[mid]?.currentContext != null) {
+      return;
+    }
+    await scanTowardsNewer();
   }
 }

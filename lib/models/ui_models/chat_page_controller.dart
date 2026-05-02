@@ -528,6 +528,42 @@ class ChatPageController {
     }
     return tileDataList.any((t) => t.chatMsgMNotifier.value.mid == mid);
   }
+
+  /// Ensures [mid] is present in [tileDataList] for in-chat jump (e.g. search).
+  ///
+  /// Tries pagination first; if the row exists locally but was not reached by
+  /// [ensureMidLoaded], inserts it from the database.
+  Future<bool> ensureMidVisible(int mid) async {
+    if (tileDataList
+        .any((t) => t.chatMsgMNotifier.value.mid == mid)) {
+      return true;
+    }
+
+    final ChatMsgM? fromDb =
+        await _chatMsgDao.getMsgByMid(mid, withReactions: true);
+    if (fromDb == null) {
+      return false;
+    }
+    if (isChannel && fromDb.gid != groupInfoMNotifier!.value.gid) {
+      return false;
+    }
+    if (isUser && fromDb.dmUid != userInfoMNotifier!.value.uid) {
+      return false;
+    }
+    if (await fromDb.expiredOrNeedsDeleting) {
+      return false;
+    }
+
+    await ensureMidLoaded(mid);
+    if (tileDataList
+        .any((t) => t.chatMsgMNotifier.value.mid == mid)) {
+      return true;
+    }
+
+    final tileData = await prepareTileData(fromDb);
+    await insert(findInsertIndex(fromDb), tileData, scroll: false);
+    return true;
+  }
 }
 
 typedef RemovedItemBuilder<T> = Widget Function(
